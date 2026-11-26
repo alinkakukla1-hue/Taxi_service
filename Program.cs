@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Taxi_service
 {
@@ -8,65 +9,41 @@ namespace Taxi_service
         const int Capacity = 100;
         const int MaxId = 1000000;
         const decimal StandardRate = 18m;
-        const int MaxTableRows = 100;      // найбільша кількість рядків у таблиці вартості
-
-        
-        static Program() // Початкове налаштування виконується до Main
-        {
-            Console.OutputEncoding = System.Text.Encoding.UTF8; // для укр мови
-        }
+        const int MaxTableRows = 100;
 
         static void Main(string[] args)
         {
-            // Сховище поїздок: по масиву на кожне поле, один індекс — одна поїздка
-            int[] ids = new int[Capacity];                    // номер поїздки
-            string[] drivers = new string[Capacity];          // водій
-            DateTime[] tripDates = new DateTime[Capacity];    // дата і час
-            string[] pickupAddresses = new string[Capacity];  // адреса подачі
-            string[] destinations = new string[Capacity];     // адреса призначення
-            double[] distances = new double[Capacity];        // відстань, км
-            decimal[] ratesPerKm = new decimal[Capacity];     // тариф за 1 км
-            bool[] isCash = new bool[Capacity];               // спосіб оплати
-            int count = 0;                                    // скільки комірок зайнято
-            int nextId = 1;                                   // номер для наступної поїздки
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-            // Список відстаней 
-            double[] kmValues = new double[Capacity];
-            int kmCount = 0;
+            int[] ids = new int[Capacity];
+            string[] drivers = new string[Capacity];
+            DateTime[] tripDates = new DateTime[Capacity];
+            string[] pickupAddresses = new string[Capacity];
+            string[] destinations = new string[Capacity];
+            double[] distances = new double[Capacity];
+            decimal[] ratesPerKm = new decimal[Capacity];
+            bool[] isCash = new bool[Capacity];
+            int count = 0;
+            int nextId = 1;
+
             double newValue = 0;
             int removeNumber = 0;
+
+            Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
 
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Ваш вибір: ", 0, 11);
-
-                switch (choice)
-                {
-                    case 1: AddTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId); break;
-                    case 2: PrintAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count); break;
-                    case 3: FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count); break;
-                    case 4: DeleteById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count); break;
-                    case 5: CostCalculator(); break;
-                    case 6: RunTabulation(); break;
-                    case 7: ShowAbout(); break;
-                    case 8:
-                        newValue = ReadDouble("Відстань, км: ", 0.1, 1000);
-                        AddValue(kmValues, ref kmCount, newValue, Capacity);
-                        PrintValuesCounter(kmCount, Capacity);
-                        break;
-                    case 9:
-                        removeNumber = ReadInt("Номер відстані для видалення: ", 0, 1000000);
-                        RemoveAt(kmValues, ref kmCount, removeNumber - 1);
-                        PrintValuesCounter(kmCount, Capacity);
-                        break;
-                    case 10: ShowStatistics(kmValues, kmCount); break;
-                    case 11: ShowValueVsReference(); break;
-                    case 0: Goodbye(); return;
-                }
-
-                Pause();
+                break;
             }
+        }
+
+        static void Seed(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        {
+            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                "Олег", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Центральна, 10", "Вокзал", 8.5, StandardRate, false);
+            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                "Ірина", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "Аеропорт", 15.0, StandardRate, true);
         }
 
         static void ShowMenu(int count)
@@ -100,13 +77,12 @@ namespace Taxi_service
             Console.WriteLine("Роботу завершено.");
         }
 
-
         static void PrintCounter(int count)
         {
             Console.WriteLine($"Зайнято комірок: {count} зі {Capacity}.");
         }
 
-        static int ReadInt(string prompt, int min, int max)   // Просить ціле число. Якщо введе неправильне, повертає його.
+        static int ReadInt(string prompt, int min, int max)
         {
             while (true)
             {
@@ -129,15 +105,14 @@ namespace Taxi_service
             }
         }
 
-
-        static double ReadDouble(string prompt, double min, double max)  // Просить дійсне число.
+        static double ReadDouble(string prompt, double min, double max)
         {
             while (true)
             {
                 Console.Write(prompt);
                 string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
 
-                if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) 
+                if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
                     || double.IsNaN(value) || double.IsInfinity(value))
                 {
                     Console.WriteLine("Потрібно ввести число. Повторіть спробу.");
@@ -170,8 +145,7 @@ namespace Taxi_service
             }
         }
 
-
-        static DateTime ReadDate(string prompt) // Питає дату й час у форматі дд.мм.рррр гг:хх, якщо данні ведені неправильно, то повертає їх.
+        static DateTime ReadDate(string prompt)
         {
             while (true)
             {
@@ -188,11 +162,10 @@ namespace Taxi_service
             }
         }
 
-        static decimal CalcCost(double distanceKm, decimal ratePerKm) // Вартість поїздки: відстань × тариф. Нічого не виводить, лише повертає результат
+        static decimal CalcCost(double distanceKm, decimal ratePerKm)
         {
             return Math.Round((decimal)distanceKm * ratePerKm, 2);
         }
-
 
         static int IndexOfId(int[] ids, int count, int id)
         {
@@ -203,27 +176,10 @@ namespace Taxi_service
             return -1;
         }
 
-
-        static void AddTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        static bool Store(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string driver, DateTime date, string pickup, string destination, double distance, decimal rate, bool cash)
         {
-            if (count >= Capacity)
-            {
-                Console.WriteLine($"Сховище заповнене: більше за {Capacity} поїздок не вміщується.");
-                return;
-            }
+            if (count >= Capacity) return false;
 
-            Console.WriteLine("Нова поїздка");
-
-            // Спершу збираємо й перевіряємо всі поля в локальні змінні...
-            string driver = ReadText("Водій (прізвище та ініціал): ");
-            DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
-            string pickup = ReadText("Адреса подачі: ");
-            string destination = ReadText("Адреса призначення: ");
-            double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
-            decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
-            bool cash = ReadInt("Спосіб оплати (1 — готівка, 2 — картка): ", 1, 2) == 1;
-
-            // ...і лише потім пишемо в масиви та збільшуємо лічильники
             ids[count] = nextId;
             drivers[count] = driver;
             tripDates[count] = date;
@@ -235,11 +191,37 @@ namespace Taxi_service
 
             count++;
             nextId++;
-
-            Console.WriteLine($"Додано поїздку №{ids[count - 1]} у позицію {count - 1}.");
-            PrintCounter(count);
+            return true;
         }
 
+        static void AddTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        {
+            if (count >= Capacity)
+            {
+                Console.WriteLine("Сховище заповнене. Додати нову поїздку неможливо.");
+                return;
+            }
+
+            string driver = ReadText("Водій: ");
+            DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
+            string pickup = ReadText("Адреса подачі: ");
+            string destination = ReadText("Адреса призначення: ");
+            double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
+            decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
+            int payChoice = ReadInt("Оплата (1 — готівка, 0 — картка): ", 0, 1);
+            bool cash = payChoice == 1;
+
+            int assignedId = nextId;
+            if (Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                driver, date, pickup, destination, distance, rate, cash))
+            {
+                Console.WriteLine($"Поїздку додано. Присвоєно номер №{assignedId}.");
+            }
+            else
+            {
+                Console.WriteLine("Не вдалося зберегти поїздку.");
+            }
+        }
 
         static void PrintAll(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
         {
@@ -267,8 +249,6 @@ namespace Taxi_service
             PrintDriverRevenue(drivers, distances, ratesPerKm, count);
         }
 
-
-        // Виводить один рядок таблиці для поїздки
         static void PrintRow(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
         {
             string pay = isCash[index] ? "готівка" : "картка";
@@ -279,8 +259,6 @@ namespace Taxi_service
                               $"{distances[index],7:F1} | {ratesPerKm[index],7:F2} | {pay,-7} | {cost,9:F2}");
         }
 
-
-        // Загальний виторг за всіма поїздками
         static decimal TotalRevenue(double[] distances, decimal[] ratesPerKm, int count)
         {
             decimal total = 0;
@@ -291,7 +269,6 @@ namespace Taxi_service
             return total;
         }
 
-        // Заповнює масиви та виторг по водіях
         static int CollectDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
                                         string[] driverNames, decimal[] driverSums)
         {
@@ -316,7 +293,6 @@ namespace Taxi_service
             return n;
         }
 
-
         static void PrintDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
         {
             string[] names = new string[count];
@@ -329,7 +305,6 @@ namespace Taxi_service
                 Console.WriteLine($"  {names[j],-12} {sums[j],10:F2} грн");
             }
         }
-
 
         static void FindById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
         {
@@ -346,8 +321,6 @@ namespace Taxi_service
             PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
         }
 
-
-        // Виводить усі поля однієї поїздки
         static void PrintTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
         {
             decimal cost = CalcCost(distances[index], ratesPerKm[index]);
@@ -362,7 +335,6 @@ namespace Taxi_service
             Console.WriteLine($"  оплата:     {(isCash[index] ? "готівка" : "картка")}");
             Console.WriteLine($"  вартість:   {cost:F2} грн");
         }
-
 
         static void DeleteById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
         {
@@ -407,6 +379,7 @@ namespace Taxi_service
             ratesPerKm[count] = 0m;
             isCash[count] = false;
         }
+
         static void CostCalculator()
         {
             double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
@@ -416,15 +389,11 @@ namespace Taxi_service
             Console.WriteLine($"Вартість поїздки: {cost:F2} грн.");
         }
 
-
-        // Скільки рядків видасть табулювання
         static int CountRows(double start, double end, double step)
         {
             return (int)Math.Floor((end - start) / step + 1e-9) + 1;
         }
 
-
-        // Виводить таблицю вартості поїздки за стандартним тарифом
         static void Tabulate(double start, double end, double step)
         {
             int rows = CountRows(start, end, step);
@@ -442,7 +411,6 @@ namespace Taxi_service
             }
         }
 
-
         static void RunTabulation()
         {
             double startKm = ReadDouble("Початкова відстань, км: ", 0.1, 1000);
@@ -458,7 +426,6 @@ namespace Taxi_service
 
             Tabulate(startKm, endKm, stepKm);
         }
-
 
         static void ShowAbout()
         {
@@ -476,7 +443,8 @@ namespace Taxi_service
             Console.WriteLine("  тариф за 1 км, грн  — decimal");
             Console.WriteLine("  спосіб оплати       — bool (true — готівка, false — картка)");
         }
-        static void AddValue(double[] values, ref int count, double newValue, int capacity) // Додає число в масив. Лічильник з ref, щоб метод змінив саму змінну з Main
+
+        static void AddValue(double[] values, ref int count, double newValue, int capacity)
         {
             if (count == capacity)
             {
@@ -488,7 +456,7 @@ namespace Taxi_service
             count++;
         }
 
-        static void PrintValues(double[] values, int count) // Виводить масив до count таблицею з номерами
+        static void PrintValues(double[] values, int count)
         {
             if (count == 0)
             {
@@ -505,12 +473,11 @@ namespace Taxi_service
             }
         }
 
-
         static void PrintValuesCounter(int count, int capacity)
         {
             Console.WriteLine($"Відстаней у списку: {count} зі {capacity}.");
         }
-        
+
         static void Statistics(double[] values, int count, out double sum, out double average)
         {
             sum = 0;
@@ -523,7 +490,7 @@ namespace Taxi_service
             average = count > 0 ? sum / count : 0;
         }
 
-        static bool FindMax(double[] values, int count, out double max, out int maxIndex) // Повертає через out найбільше значення індеса
+        static bool FindMax(double[] values, int count, out double max, out int maxIndex)
         {
             if (count == 0)
             {
@@ -547,7 +514,6 @@ namespace Taxi_service
             return true;
         }
 
-
         static void ShowStatistics(double[] values, int count)
         {
             PrintValues(values, count);
@@ -564,8 +530,8 @@ namespace Taxi_service
                 Console.WriteLine("Найбільшої відстані немає: список порожній.");
             }
         }
-       
-        static void RemoveAt(double[] values, ref int count, int index) // Видаляє елемент за індексом і зсуває решту вліво. Неправильний індекс: повідомлення без змін
+
+        static void RemoveAt(double[] values, ref int count, int index)
         {
             if (index < 0 || index >= count)
             {
@@ -588,13 +554,11 @@ namespace Taxi_service
             Console.WriteLine($"  у методі TryChangeInt: number = {number}");
         }
 
-
         static void ChangeElement(double[] array)
         {
             array[0] += 100;
             Console.WriteLine($"  у методі ChangeElement: array[0] = {array[0]}");
         }
-
 
         static void ShowValueVsReference()
         {
