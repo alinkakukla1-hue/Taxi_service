@@ -29,27 +29,84 @@ namespace Taxi_service
             double newValue = 0;
             int removeNumber = 0;
 
-            Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
-
             while (true)
             {
                 ShowMenu(count);
-                break;
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 12);
+
+                if (choice == 0)
+                {
+                    Goodbye();
+                    break;
+                }
+
+                switch (choice)
+                {
+                    case 1:
+                        AddTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
+                        break;
+                    case 2:
+                        PrintAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        break;
+                    case 3:
+                        FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        break;
+                    case 4:
+                        DeleteById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
+                        break;
+                    case 5:
+                        CostCalculator();
+                        break;
+                    case 6:
+                        RunTabulation();
+                        break;
+                    case 7:
+                        ShowAbout();
+                        break;
+                    case 8:
+                        newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
+                        AddValue(distances, ref count, newValue, Capacity);
+                        break;
+                    case 9:
+                        removeNumber = ReadInt("Введіть номер елемента для видалення: ", 1, Capacity);
+                        RemoveAt(distances, ref count, removeNumber - 1);
+                        break;
+                    case 10:
+                        ShowStatistics(distances, count);
+                        break;
+                    case 11:
+                        ShowValueVsReference();
+                        break;
+                    case 12:
+                        Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
+                        Console.WriteLine("Сховище заповнено тестовими записами.");
+                        break;
+                }
+
+                Pause();
             }
         }
 
         static void Seed(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
         {
             Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Олег", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Центральна, 10", "Вокзал", 8.5, StandardRate, false);
+                "Кополовець М.", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
             Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Ірина", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "Аеропорт", 15.0, StandardRate, true);
+                "Салига В.", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "ТРЦ Токіо", 15.0, StandardRate, true);
+            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                "Малюк Н.", new DateTime(2026, 11, 12, 16, 05, 0), "вул. Корятовича 82", "Площа Шандора Петефі", 5.2, StandardRate, false);
+            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                "Огар С.", new DateTime(2026, 11, 12, 17, 20, 0), "вул. Лісова, 18", "Автостанція", 11.4, StandardRate, true);
+            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                "Нестеренко Й.", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
+            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                "Пазяк В.", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);
         }
 
         static void ShowMenu(int count)
         {
             Console.WriteLine();
-            Console.WriteLine("Служба таксі (поїздки)");
+            Console.WriteLine("Служба таксі");
             PrintCounter(count);
             Console.WriteLine("1: додати поїздку");
             Console.WriteLine("2: показати всі поїздки");
@@ -61,14 +118,15 @@ namespace Taxi_service
             Console.WriteLine("8: додати відстань до списку");
             Console.WriteLine("9: видалити відстань за номером");
             Console.WriteLine("10: показати статистику відстаней");
-            Console.WriteLine("11: значимий і посилальний тип (демонстрація)");
+            Console.WriteLine("11: значимий і посилальний тип ");
+            Console.WriteLine("12: заповнити тестовими поїздками");
             Console.WriteLine("0: вихід");
         }
 
         static void Pause()
         {
             Console.WriteLine();
-            Console.Write("Натисніть Enter, щоб продовжити");
+            Console.Write("Натисніть Enter для того щоб продовжити");
             Console.ReadLine();
         }
 
@@ -91,13 +149,13 @@ namespace Taxi_service
 
                 if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
                 {
-                    Console.WriteLine("Потрібно ввести ціле число. Повторіть спробу.");
+                    Console.WriteLine("Потрібно ввести ціле число. Спробуйте ще раз");
                     continue;
                 }
 
                 if (value < min || value > max)
                 {
-                    Console.WriteLine($"Число має бути від {min} до {max}. Повторіть спробу.");
+                    Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
                     continue;
                 }
 
@@ -115,13 +173,13 @@ namespace Taxi_service
                 if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
                     || double.IsNaN(value) || double.IsInfinity(value))
                 {
-                    Console.WriteLine("Потрібно ввести число. Повторіть спробу.");
+                    Console.WriteLine("Потрібно ввести число. Спробуйте ще раз.");
                     continue;
                 }
 
                 if (value < min || value > max)
                 {
-                    Console.WriteLine($"Число має бути від {min} до {max}. Повторіть спробу.");
+                    Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
                     continue;
                 }
 
@@ -141,7 +199,7 @@ namespace Taxi_service
                     return text;
                 }
 
-                Console.WriteLine("Значення не може бути порожнім. Повторіть спробу.");
+                Console.WriteLine("Значення не може бути порожнім. Спробуйте ще раз.");
             }
         }
 
@@ -158,7 +216,7 @@ namespace Taxi_service
                     return date;
                 }
 
-                Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повтори спробу");
+                Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову ");
             }
         }
 
@@ -208,7 +266,7 @@ namespace Taxi_service
             string destination = ReadText("Адреса призначення: ");
             double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
             decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
-            int payChoice = ReadInt("Оплата (1 — готівка, 0 — картка): ", 0, 1);
+            int payChoice = ReadInt("Оплата (1 — готівка, 2 — картка): ", 1, 2);
             bool cash = payChoice == 1;
 
             int assignedId = nextId;
@@ -420,7 +478,7 @@ namespace Taxi_service
             int rows = CountRows(startKm, endKm, stepKm);
             if (rows > MaxTableRows)
             {
-                Console.WriteLine($"Таблиця матиме {rows} рядків, а дозволено не більше {MaxTableRows}. Збільште крок.");
+                Console.WriteLine($"Таблиця матиме {rows} рядків, а дозволено не більше {MaxTableRows}. Збільшіть крок.");
                 return;
             }
 
@@ -551,13 +609,13 @@ namespace Taxi_service
         static void TryChangeInt(int number)
         {
             number += 100;
-            Console.WriteLine($"  у методі TryChangeInt: number = {number}");
+            Console.WriteLine($"  у методі TryChangeInt: {number}");
         }
 
         static void ChangeElement(double[] array)
         {
             array[0] += 100;
-            Console.WriteLine($"  у методі ChangeElement: array[0] = {array[0]}");
+            Console.WriteLine($"  у методі ChangeElement:{array[0]}");
         }
 
         static void ShowValueVsReference()
@@ -565,16 +623,16 @@ namespace Taxi_service
             int number = 5;
             double[] array = { 5, 6, 7 };
 
-            Console.WriteLine("Значимий тип (int без ref):");
-            Console.WriteLine($"  до виклику: number = {number}");
+            Console.WriteLine("Значимий тип:");
+            Console.WriteLine($"  до виклику: {number}");
             TryChangeInt(number);
-            Console.WriteLine($"  після виклику: number = {number} (не змінився)");
+            Console.WriteLine($"  після виклику:{number}");
 
             Console.WriteLine();
-            Console.WriteLine("Посилальний тип (масив):");
-            Console.WriteLine($"  до виклику: array[0] = {array[0]}");
+            Console.WriteLine("Посилальний тип:");
+            Console.WriteLine($"  до виклику: {array[0]}");
             ChangeElement(array);
-            Console.WriteLine($"  після виклику: array[0] = {array[0]} (змінився)");
+            Console.WriteLine($"  після виклику: {array[0]}");
         }
     }
 }
