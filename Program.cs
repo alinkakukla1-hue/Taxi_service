@@ -32,7 +32,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 13);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 14);
 
                 if (choice == 0)
                 {
@@ -84,6 +84,9 @@ namespace Taxi_service
                         Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
                         Console.WriteLine("Сховище заповнено тестовими записами.");
                         break;
+                    case 14:
+                        ShowSummary(ids, drivers, distances, ratesPerKm, count);
+                        break;
                 }
             
 
@@ -122,6 +125,7 @@ namespace Taxi_service
             Console.WriteLine("11: показати статистику відстаней");
             Console.WriteLine("12: значимий і посилальний тип");
             Console.WriteLine("13: заповнити тестовими поїздками");
+            Console.WriteLine("14: підсумки по поїздках");
             Console.WriteLine("0: вихід");
         }
 
@@ -452,6 +456,100 @@ namespace Taxi_service
             for (int j = 0; j < n; j++)
             {
                 Console.WriteLine($"  {names[j],-12} {sums[j],10:F2} грн");
+            }
+        }
+
+        static bool CalcSummary(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
+                        string[] driverNames, decimal[] driverSums,
+                        out int tripCount, out int driverCount,
+                        out double maxDistance, out int maxIndex,
+                        out double minDistance, out int minIndex,
+                        out double averageDistance)
+        {
+            driverCount = 0;
+
+            if (count == 0)
+            {
+                tripCount = 0;
+                maxDistance = 0;
+                maxIndex = -1;
+                minDistance = 0;
+                minIndex = -1;
+                averageDistance = 0;
+                return false;
+            }
+
+            tripCount = count;
+            maxDistance = distances[0];
+            maxIndex = 0;
+            minDistance = distances[0];
+            minIndex = 0;
+            double distanceSum = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                distanceSum += distances[i];
+
+                if (distances[i] > maxDistance)
+                {
+                    maxDistance = distances[i];
+                    maxIndex = i;
+                }
+
+                if (distances[i] < minDistance)
+                {
+                    minDistance = distances[i];
+                    minIndex = i;
+                }
+
+                int k = -1;
+                for (int j = 0; j < driverCount; j++)
+                {
+                    if (driverNames[j] == drivers[i])
+                    {
+                        k = j;
+                        break;
+                    }
+                }
+
+                if (k == -1)
+                {
+                    k = driverCount;
+                    driverNames[k] = drivers[i];
+                    driverCount++;
+                }
+
+                driverSums[k] += CalcCost(distances[i], ratesPerKm[i]);
+            }
+
+            averageDistance = distanceSum / count;
+            return true;
+        }
+
+        static void ShowSummary(int[] ids, string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
+        {
+            string[] driverNames = new string[count];
+            decimal[] driverSums = new decimal[count];
+
+            if (!CalcSummary(drivers, distances, ratesPerKm, count, driverNames, driverSums,
+                             out int tripCount, out int driverCount,
+                             out double maxDistance, out int maxIndex,
+                             out double minDistance, out int minIndex,
+                             out double averageDistance))
+            {
+                Console.WriteLine("Підсумки неможливі: сховище порожнє.");
+                return;
+            }
+
+            Console.WriteLine($"Кількість поїздок: {tripCount}");
+            Console.WriteLine($"Найбільша відстань: {maxDistance:F1} км (поїздка №{ids[maxIndex]})");
+            Console.WriteLine($"Найменша відстань: {minDistance:F1} км (поїздка №{ids[minIndex]})");
+            Console.WriteLine($"Середня відстань: {averageDistance:F2} км");
+
+            Console.WriteLine("Виторг по водіях:");
+            for (int j = 0; j < driverCount; j++)
+            {
+                Console.WriteLine($"  {driverNames[j],-12} {driverSums[j],10:F2} грн");
             }
         }
 
