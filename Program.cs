@@ -432,12 +432,58 @@ namespace Taxi_service
                 Console.WriteLine($"Знайдено записів: {found}.");
             }
         }
+
+        static void FindByDistanceRange(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Поїздок поки немає.");
+                return;
+            }
+
+            double fromKm = ReadDouble("Відстань від, км: ", 0.1, 1000);
+            double toKm = ReadDouble("Відстань до, км: ", 0.1, 1000);
+
+            if (fromKm > toKm)
+            {
+                Console.WriteLine("Нижня межа не може бути більшою за верхню.");
+                return;
+            }
+
+            int found = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (distances[i] >= fromKm && distances[i] <= toKm)
+                {
+                    if (found == 0)
+                    {
+                        PrintTableHeader();
+                    }
+
+                    PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine($"У діапазоні від {fromKm:F1} до {toKm:F1} км поїздок немає.");
+            }
+            else
+            {
+                Console.WriteLine(new string('-', 125));
+                Console.WriteLine($"Знайдено записів: {found}.");
+            }
+        }
+
         static void FindMenu(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
         {
             Console.WriteLine("Пошук поїздок:");
             Console.WriteLine("  1 — за номером");
             Console.WriteLine("  2 — за частиною імені водія");
-            int mode = ReadInt("Оберіть вид пошуку: ", 1, 2);
+            Console.WriteLine("  3 — за діапазоном відстані");
+            int mode = ReadInt("Оберіть вид пошуку: ", 1, 3);
 
             switch (mode)
             {
@@ -447,6 +493,9 @@ namespace Taxi_service
                 case 2:
                     FindByDriver(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                     break;
+                case 3:
+                    FindByDistanceRange(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                    break;  
             }
         }
 
