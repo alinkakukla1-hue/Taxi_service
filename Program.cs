@@ -32,7 +32,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 12);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 13);
 
                 if (choice == 0)
                 {
@@ -52,36 +52,40 @@ namespace Taxi_service
                         FindMenu(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 4:
-                        DeleteById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
+                        EditById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 5:
-                        CostCalculator();
+                        DeleteById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
                         break;
                     case 6:
-                        RunTabulation();
+                        CostCalculator();
                         break;
                     case 7:
-                        ShowAbout();
+                        RunTabulation();
                         break;
                     case 8:
+                        ShowAbout();
+                        break;
+                    case 9:
                         newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
                         AddValue(distances, ref count, newValue, Capacity);
                         break;
-                    case 9:
+                    case 10:
                         removeNumber = ReadInt("Введіть номер елемента для видалення: ", 1, Capacity);
                         RemoveAt(distances, ref count, removeNumber - 1);
                         break;
-                    case 10:
+                    case 11:
                         ShowStatistics(distances, count);
                         break;
-                    case 11:
+                    case 12:
                         ShowValueVsReference();
                         break;
-                    case 12:
+                    case 13:
                         Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
                         Console.WriteLine("Сховище заповнено тестовими записами.");
                         break;
                 }
+            
 
                 Pause();
             }
@@ -105,21 +109,19 @@ namespace Taxi_service
 
         static void ShowMenu(int count)
         {
-            Console.WriteLine();
-            Console.WriteLine("Служба таксі");
-            PrintCounter(count);
             Console.WriteLine("1: додати поїздку");
             Console.WriteLine("2: показати всі поїздки");
             Console.WriteLine("3: знайти поїздки за умовою");
-            Console.WriteLine("4: видалити поїздку за номером");
-            Console.WriteLine("5: порахувати вартість поїздки");
-            Console.WriteLine("6: таблиця вартості за відстанню");
-            Console.WriteLine("7: про програму");
-            Console.WriteLine("8: додати відстань до списку");
-            Console.WriteLine("9: видалити відстань за номером");
-            Console.WriteLine("10: показати статистику відстаней");
-            Console.WriteLine("11: значимий і посилальний тип ");
-            Console.WriteLine("12: заповнити тестовими поїздками");
+            Console.WriteLine("4: змінити поїздку за номером");
+            Console.WriteLine("5: видалити поїздку за номером");
+            Console.WriteLine("6: порахувати вартість поїздки");
+            Console.WriteLine("7: таблиця вартості за відстанню");
+            Console.WriteLine("8: про програму");
+            Console.WriteLine("9: додати відстань до списку");
+            Console.WriteLine("10: видалити відстань за номером");
+            Console.WriteLine("11: показати статистику відстаней");
+            Console.WriteLine("12: значимий і посилальний тип");
+            Console.WriteLine("13: заповнити тестовими поїздками");
             Console.WriteLine("0: вихід");
         }
 
@@ -217,6 +219,91 @@ namespace Taxi_service
                 }
 
                 Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову ");
+            }
+        }
+
+        static string ReadTextOrKeep(string prompt, string current)
+        {
+            Console.Write(prompt);
+            string text = (Console.ReadLine() ?? "").Trim();
+
+            return text.Length == 0 ? current : text;
+        }
+
+        static double ReadDoubleOrKeep(string prompt, double min, double max, double current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+
+                if (text.Length == 0)
+                {
+                    return current;
+                }
+
+                if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                    || double.IsNaN(value) || double.IsInfinity(value))
+                {
+                    Console.WriteLine("Потрібно ввести число. Спробуйте ще раз.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        static DateTime ReadDateOrKeep(string prompt, DateTime current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+
+                if (text.Length == 0)
+                {
+                    return current;
+                }
+
+                if (DateTime.TryParseExact(text, "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture,
+                                           DateTimeStyles.None, out DateTime date))
+                {
+                    return date;
+                }
+
+                Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову.");
+            }
+        }
+
+        static bool ReadCashOrKeep(string prompt, bool current)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string text = (Console.ReadLine() ?? "").Trim();
+
+                if (text.Length == 0)
+                {
+                    return current;
+                }
+
+                if (text == "1")
+                {
+                    return true;
+                }
+
+                if (text == "2")
+                {
+                    return false;
+                }
+
+                Console.WriteLine("Введіть 1 (готівка), 2 (картка) або натисніть Enter.");
             }
         }
 
@@ -497,6 +584,33 @@ namespace Taxi_service
                     FindByDistanceRange(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                     break;  
             }
+        }
+
+        static void EditById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            int id = ReadInt("Номер поїздки для зміни: ", 1, MaxId);
+
+            int index = IndexOfId(ids, count, id);
+            if (index == -1)
+            {
+                Console.WriteLine($"Поїздки №{id} у списку немає.");
+                return;
+            }
+
+            Console.WriteLine("Поточний запис:");
+            PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+            Console.WriteLine("Порожній Enter залишає значення без змін. Номер не змінюється.");
+
+            drivers[index] = ReadTextOrKeep($"Водій [{drivers[index]}]: ", drivers[index]);
+            tripDates[index] = ReadDateOrKeep($"Дата й час [{tripDates[index]:dd.MM.yyyy HH:mm}]: ", tripDates[index]);
+            pickupAddresses[index] = ReadTextOrKeep($"Адреса подачі [{pickupAddresses[index]}]: ", pickupAddresses[index]);
+            destinations[index] = ReadTextOrKeep($"Адреса призначення [{destinations[index]}]: ", destinations[index]);
+            distances[index] = ReadDoubleOrKeep($"Відстань, км [{distances[index]:F1}]: ", 0.1, 1000, distances[index]);
+            ratesPerKm[index] = (decimal)ReadDoubleOrKeep($"Тариф за 1 км, грн [{ratesPerKm[index]:F2}]: ", 0.1, 1000, (double)ratesPerKm[index]);
+            isCash[index] = ReadCashOrKeep($"Оплата [{(isCash[index] ? "готівка" : "картка")}] (1 — готівка, 2 — картка): ", isCash[index]);
+
+            Console.WriteLine($"Запис №{ids[index]} змінено:");
+            PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
         }
 
         static void DeleteById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
