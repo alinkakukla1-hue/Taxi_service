@@ -49,7 +49,7 @@ namespace Taxi_service
                         PrintAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 3:
-                        FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        FindMenu(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 4:
                         DeleteById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
@@ -110,7 +110,7 @@ namespace Taxi_service
             PrintCounter(count);
             Console.WriteLine("1: додати поїздку");
             Console.WriteLine("2: показати всі поїздки");
-            Console.WriteLine("3: знайти поїздку за номером");
+            Console.WriteLine("3: знайти поїздки за умовою");
             Console.WriteLine("4: видалити поїздку за номером");
             Console.WriteLine("5: порахувати вартість поїздки");
             Console.WriteLine("6: таблиця вартості за відстанню");
@@ -289,10 +289,7 @@ namespace Taxi_service
                 return;
             }
 
-            Console.WriteLine();
-            Console.WriteLine($"{"№",3} | {"Водій",-12} | {"Дата й час",-16} | {"Звідки",-20} | " +
-                              $"{"Куди",-20} | {"Км",7} | {"Тариф",7} | {"Оплата",-7} | {"Вартість",9}");
-            Console.WriteLine(new string('-', 125));
+            PrintTableHeader();
 
             for (int i = 0; i < count; i++)
             {
@@ -305,6 +302,13 @@ namespace Taxi_service
             PrintCounter(count);
 
             PrintDriverRevenue(drivers, distances, ratesPerKm, count);
+        }
+        static void PrintTableHeader()
+        {
+            Console.WriteLine();
+            Console.WriteLine($"{"№",3} | {"Водій",-12} | {"Дата й час",-16} | {"Звідки",-20} | " +
+                              $"{"Куди",-20} | {"Км",7} | {"Тариф",7} | {"Оплата",-7} | {"Вартість",9}");
+            Console.WriteLine(new string('-', 125));
         }
 
         static void PrintRow(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
@@ -392,6 +396,58 @@ namespace Taxi_service
             Console.WriteLine($"  тариф:      {ratesPerKm[index]:F2} грн/км");
             Console.WriteLine($"  оплата:     {(isCash[index] ? "готівка" : "картка")}");
             Console.WriteLine($"  вартість:   {cost:F2} грн");
+        }
+        static void FindByDriver(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Поїздок поки немає.");
+                return;
+            }
+
+            string query = ReadText("Частина імені водія: ").ToLower();
+            int found = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (drivers[i].ToLower().Contains(query))
+                {
+                    if (found == 0)
+                    {
+                        PrintTableHeader();
+                    }
+
+                    PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                    found++;
+                }
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine($"Нічого не знайдено за запитом \"{query}\".");
+            }
+            else
+            {
+                Console.WriteLine(new string('-', 125));
+                Console.WriteLine($"Знайдено записів: {found}.");
+            }
+        }
+        static void FindMenu(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            Console.WriteLine("Пошук поїздок:");
+            Console.WriteLine("  1 — за номером");
+            Console.WriteLine("  2 — за частиною імені водія");
+            int mode = ReadInt("Оберіть вид пошуку: ", 1, 2);
+
+            switch (mode)
+            {
+                case 1:
+                    FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                    break;
+                case 2:
+                    FindByDriver(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                    break;
+            }
         }
 
         static void DeleteById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
