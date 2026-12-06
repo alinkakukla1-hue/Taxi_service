@@ -9,6 +9,7 @@ namespace Taxi_service
         const int MaxId = 1000000;
         const decimal StandardRate = 18m;
         const int MaxTableRows = 100;
+        const int DirCapacity = 20;
 
         static void Main(string[] args)
         {
@@ -24,6 +25,11 @@ namespace Taxi_service
             bool[] isCash = new bool[Capacity];
             int count = 0;
             int nextId = 1;
+            int[] dirCodes = new int[DirCapacity];
+            string[] dirNames = new string[DirCapacity];
+            bool[] dirActive = new bool[DirCapacity];
+            int dirCount = 0;
+            int dirNextCode = 1;
 
             double newValue = 0;
             int removeNumber = 0;
@@ -31,7 +37,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 14);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 16);
 
                 if (choice == 0)
                 {
@@ -86,6 +92,12 @@ namespace Taxi_service
                     case 14:
                         ShowSummary(ids, drivers, distances, ratesPerKm, count);
                         break;
+                    case 15:
+                        AddDirectoryItem(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
+                        break;
+                    case 16:
+                        PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
+                        break;
                 }
             
 
@@ -125,6 +137,8 @@ namespace Taxi_service
             Console.WriteLine("12: значимий і посилальний тип");
             Console.WriteLine("13: заповнити тестовими поїздками");
             Console.WriteLine("14: підсумки по поїздках");
+            Console.WriteLine("15: додати водія до довідника");
+            Console.WriteLine("16: показати довідник водіїв");
             Console.WriteLine("0: вихід");
         }
 
@@ -143,6 +157,61 @@ namespace Taxi_service
         static void PrintCounter(int count)
         {
             Console.WriteLine($"Зайнято комірок: {count} зі {Capacity}.");
+        }
+        static int IndexOfDirName(string[] dirNames, int dirCount, string name)
+        {
+            for (int i = 0; i < dirCount; i++)
+            {
+                if (dirNames[i].ToLower() == name.ToLower()) return i;
+            }
+            return -1;
+        }
+
+        static void AddDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
+        {
+            if (dirCount >= DirCapacity)
+            {
+                Console.WriteLine("Довідник заповнений. Додати водія неможливо.");
+                return;
+            }
+
+            string name = ReadText("Прізвище та ініціали водія: ");
+
+            if (IndexOfDirName(dirNames, dirCount, name) != -1)
+            {
+                Console.WriteLine($"Водій \"{name}\" уже є в довіднику.");
+                return;
+            }
+
+            dirCodes[dirCount] = dirNextCode;
+            dirNames[dirCount] = name;
+            dirActive[dirCount] = true;
+
+            Console.WriteLine($"Водія додано. Код {dirNextCode}.");
+
+            dirCount++;
+            dirNextCode++;
+        }
+
+        static void PrintDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount)
+        {
+            if (dirCount == 0)
+            {
+                Console.WriteLine("Довідник водіїв порожній.");
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine($"{"Код",4} | {"Водій",-20} | {"Стан",-9}");
+            Console.WriteLine(new string('-', 40));
+
+            for (int i = 0; i < dirCount; i++)
+            {
+                string state = dirActive[i] ? "активний" : "вимкнений";
+                Console.WriteLine($"{dirCodes[i],4} | {dirNames[i],-20} | {state,-9}");
+            }
+
+            Console.WriteLine($"Позицій у довіднику: {dirCount} зі {DirCapacity}.");
         }
 
         static int ReadInt(string prompt, int min, int max)
