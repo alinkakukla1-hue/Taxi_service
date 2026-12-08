@@ -748,7 +748,7 @@ namespace Taxi_service
                     break;
                 case 3:
                     FindByDistanceRange(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
-                    break;  
+                    break;
             }
         }
 
