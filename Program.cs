@@ -37,7 +37,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 16);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 13);
 
                 if (choice == 0)
                 {
@@ -89,945 +89,935 @@ namespace Taxi_service
                         Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
                         Console.WriteLine("Сховище заповнено тестовими записами.");
                         break;
-                    case 14:
-                        ShowSummary(ids, drivers, distances, ratesPerKm, count);
-                        break;
-                    case 15:
-                        AddDirectoryItem(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
-                        break;
-                    case 16:
-                        PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
-                        break;
                 }
-            
-
-                Pause();
-            }
-        }
-
-        static void Seed(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
-        {
-            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Кополовець М.", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
-            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Салига В.", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "ТРЦ Токіо", 15.0, StandardRate, true);
-            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Малюк Н.", new DateTime(2026, 11, 12, 16, 05, 0), "вул. Корятовича 82", "Площа Шандора Петефі", 5.2, StandardRate, false);
-            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Огар С.", new DateTime(2026, 11, 12, 17, 20, 0), "вул. Лісова, 18", "Автостанція", 11.4, StandardRate, true);
-            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Нестеренко Й.", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
-            Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                "Пазяк В.", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);
-        }
-
-        static void ShowMenu(int count)
-        {
-            Console.WriteLine("1: додати поїздку");
-            Console.WriteLine("2: показати всі поїздки");
-            Console.WriteLine("3: знайти поїздки за умовою");
-            Console.WriteLine("4: змінити поїздку за номером");
-            Console.WriteLine("5: видалити поїздку за номером");
-            Console.WriteLine("6: порахувати вартість поїздки");
-            Console.WriteLine("7: таблиця вартості за відстанню");
-            Console.WriteLine("8: про програму");
-            Console.WriteLine("9: додати відстань до списку");
-            Console.WriteLine("10: видалити відстань за номером");
-            Console.WriteLine("11: показати статистику відстаней");
-            Console.WriteLine("12: значимий і посилальний тип");
-            Console.WriteLine("13: заповнити тестовими поїздками");
-            Console.WriteLine("14: підсумки по поїздках");
-            Console.WriteLine("15: додати водія до довідника");
-            Console.WriteLine("16: показати довідник водіїв");
-            Console.WriteLine("0: вихід");
-        }
-
-        static void Pause()
-        {
-            Console.WriteLine();
-            Console.Write("Натисніть Enter для того щоб продовжити");
-            Console.ReadLine();
-        }
-
-        static void Goodbye()
-        {
-            Console.WriteLine("Роботу завершено.");
-        }
-
-        static void PrintCounter(int count)
-        {
-            Console.WriteLine($"Зайнято комірок: {count} зі {Capacity}.");
-        }
-        static int IndexOfDirName(string[] dirNames, int dirCount, string name)
-        {
-            for (int i = 0; i < dirCount; i++)
-            {
-                if (dirNames[i].ToLower() == name.ToLower()) return i;
-            }
-            return -1;
-        }
-
-        static void AddDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
-        {
-            if (dirCount >= DirCapacity)
-            {
-                Console.WriteLine("Довідник заповнений. Додати водія неможливо.");
-                return;
             }
 
-            string name = ReadText("Прізвище та ініціали водія: ");
 
-            if (IndexOfDirName(dirNames, dirCount, name) != -1)
-            {
-                Console.WriteLine($"Водій \"{name}\" уже є в довіднику.");
-                return;
-            }
-
-            dirCodes[dirCount] = dirNextCode;
-            dirNames[dirCount] = name;
-            dirActive[dirCount] = true;
-
-            Console.WriteLine($"Водія додано. Код {dirNextCode}.");
-
-            dirCount++;
-            dirNextCode++;
+            Pause();
         }
+    
 
-        static void PrintDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount)
-        {
-            if (dirCount == 0)
+            static void Seed(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
             {
-                Console.WriteLine("Довідник водіїв порожній.");
-                return;
+                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Кополовець М.", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
+                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Салига В.", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "ТРЦ Токіо", 15.0, StandardRate, true);
+                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Малюк Н.", new DateTime(2026, 11, 12, 16, 05, 0), "вул. Корятовича 82", "Площа Шандора Петефі", 5.2, StandardRate, false);
+                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Огар С.", new DateTime(2026, 11, 12, 17, 20, 0), "вул. Лісова, 18", "Автостанція", 11.4, StandardRate, true);
+                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Нестеренко Й.", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
+                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Пазяк В.", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);
             }
 
-            Console.WriteLine();
-            Console.WriteLine($"{"Код",4} | {"Водій",-20} | {"Стан",-9}");
-            Console.WriteLine(new string('-', 40));
-
-            for (int i = 0; i < dirCount; i++)
+            static void ShowMenu(int count)
             {
-                string state = dirActive[i] ? "активний" : "вимкнений";
-                Console.WriteLine($"{dirCodes[i],4} | {dirNames[i],-20} | {state,-9}");
+                Console.WriteLine("1: додати поїздку");
+                Console.WriteLine("2: показати всі поїздки");
+                Console.WriteLine("3: знайти поїздки за умовою");
+                Console.WriteLine("4: змінити поїздку за номером");
+                Console.WriteLine("5: видалити поїздку за номером");
+                Console.WriteLine("6: порахувати вартість поїздки");
+                Console.WriteLine("7: таблиця вартості за відстанню");
+                Console.WriteLine("8: про програму");
+                Console.WriteLine("9: додати відстань до списку");
+                Console.WriteLine("10: видалити відстань за номером");
+                Console.WriteLine("11: показати статистику відстаней");
+                Console.WriteLine("12: значимий і посилальний тип");
+                Console.WriteLine("13: заповнити тестовими поїздками");
+                Console.WriteLine("0: вихід");
             }
 
-            Console.WriteLine($"Позицій у довіднику: {dirCount} зі {DirCapacity}.");
-        }
-
-        static int ReadInt(string prompt, int min, int max)
-        {
-            while (true)
+            static void Pause()
             {
-                Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
+                Console.WriteLine();
+                Console.Write("Натисніть Enter для того щоб продовжити");
+                Console.ReadLine();
+            }
 
-                if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+            static void Goodbye()
+            {
+                Console.WriteLine("Роботу завершено.");
+            }
+
+            static void PrintCounter(int count)
+            {
+                Console.WriteLine($"Зайнято комірок: {count} зі {Capacity}.");
+            }
+            static int IndexOfDirName(string[] dirNames, int dirCount, string name)
+            {
+                for (int i = 0; i < dirCount; i++)
                 {
-                    Console.WriteLine("Потрібно ввести ціле число. Спробуйте ще раз");
-                    continue;
+                    if (dirNames[i].ToLower() == name.ToLower()) return i;
                 }
-
-                if (value < min || value > max)
-                {
-                    Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
-                    continue;
-                }
-
-                return value;
+                return -1;
             }
-        }
 
-        static double ReadDouble(string prompt, double min, double max)
-        {
-            while (true)
+            static void AddDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
             {
-                Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
-
-                if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
-                    || double.IsNaN(value) || double.IsInfinity(value))
+                if (dirCount >= DirCapacity)
                 {
-                    Console.WriteLine("Потрібно ввести число. Спробуйте ще раз.");
-                    continue;
+                    Console.WriteLine("Довідник заповнений. Додати водія неможливо.");
+                    return;
                 }
 
-                if (value < min || value > max)
+                string name = ReadText("Прізвище та ініціали водія: ");
+
+                if (IndexOfDirName(dirNames, dirCount, name) != -1)
                 {
-                    Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
-                    continue;
+                    Console.WriteLine($"Водій \"{name}\" уже є в довіднику.");
+                    return;
                 }
 
-                return value;
+                dirCodes[dirCount] = dirNextCode;
+                dirNames[dirCount] = name;
+                dirActive[dirCount] = true;
+
+                Console.WriteLine($"Водія додано. Код {dirNextCode}.");
+
+                dirCount++;
+                dirNextCode++;
             }
-        }
 
-        static string ReadText(string prompt)
-        {
-            while (true)
+            static void PrintDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount)
             {
-                Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
-
-                if (text.Length > 0)
+                if (dirCount == 0)
                 {
-                    return text;
+                    Console.WriteLine("Довідник водіїв порожній.");
+                    return;
                 }
 
-                Console.WriteLine("Значення не може бути порожнім. Спробуйте ще раз.");
-            }
-        }
+                Console.WriteLine();
+                Console.WriteLine($"{"Код",4} | {"Водій",-20} | {"Стан",-9}");
+                Console.WriteLine(new string('-', 40));
 
-        static DateTime ReadDate(string prompt)
-        {
-            while (true)
+                for (int i = 0; i < dirCount; i++)
+                {
+                    string state = dirActive[i] ? "активний" : "вимкнений";
+                    Console.WriteLine($"{dirCodes[i],4} | {dirNames[i],-20} | {state,-9}");
+                }
+
+                Console.WriteLine($"Позицій у довіднику: {dirCount} зі {DirCapacity}.");
+            }
+
+            static int ReadInt(string prompt, int min, int max)
             {
-                Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
-
-                if (DateTime.TryParseExact(text, "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture,
-                                           DateTimeStyles.None, out DateTime date))
+                while (true)
                 {
-                    return date;
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim();
+
+                    if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+                    {
+                        Console.WriteLine("Потрібно ввести ціле число. Спробуйте ще раз");
+                        continue;
+                    }
+
+                    if (value < min || value > max)
+                    {
+                        Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
+                        continue;
+                    }
+
+                    return value;
                 }
-
-                Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову ");
             }
-        }
 
-        static string ReadTextOrKeep(string prompt, string current)
-        {
-            Console.Write(prompt);
-            string text = (Console.ReadLine() ?? "").Trim();
-
-            return text.Length == 0 ? current : text;
-        }
-
-        static double ReadDoubleOrKeep(string prompt, double min, double max, double current)
-        {
-            while (true)
+            static double ReadDouble(string prompt, double min, double max)
             {
-                Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
-
-                if (text.Length == 0)
+                while (true)
                 {
-                    return current;
-                }
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
 
-                if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
-                    || double.IsNaN(value) || double.IsInfinity(value))
-                {
-                    Console.WriteLine("Потрібно ввести число. Спробуйте ще раз.");
-                    continue;
-                }
+                    if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                        || double.IsNaN(value) || double.IsInfinity(value))
+                    {
+                        Console.WriteLine("Потрібно ввести число. Спробуйте ще раз.");
+                        continue;
+                    }
 
-                if (value < min || value > max)
-                {
-                    Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
-                    continue;
-                }
+                    if (value < min || value > max)
+                    {
+                        Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
+                        continue;
+                    }
 
-                return value;
+                    return value;
+                }
             }
-        }
 
-        static DateTime ReadDateOrKeep(string prompt, DateTime current)
-        {
-            while (true)
+            static string ReadText(string prompt)
+            {
+                while (true)
+                {
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim();
+
+                    if (text.Length > 0)
+                    {
+                        return text;
+                    }
+
+                    Console.WriteLine("Значення не може бути порожнім. Спробуйте ще раз.");
+                }
+            }
+
+            static DateTime ReadDate(string prompt)
+            {
+                while (true)
+                {
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim();
+
+                    if (DateTime.TryParseExact(text, "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture,
+                                               DateTimeStyles.None, out DateTime date))
+                    {
+                        return date;
+                    }
+
+                    Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову ");
+                }
+            }
+
+            static string ReadTextOrKeep(string prompt, string current)
             {
                 Console.Write(prompt);
                 string text = (Console.ReadLine() ?? "").Trim();
 
-                if (text.Length == 0)
-                {
-                    return current;
-                }
-
-                if (DateTime.TryParseExact(text, "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture,
-                                           DateTimeStyles.None, out DateTime date))
-                {
-                    return date;
-                }
-
-                Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову.");
+                return text.Length == 0 ? current : text;
             }
-        }
 
-        static bool ReadCashOrKeep(string prompt, bool current)
-        {
-            while (true)
+            static double ReadDoubleOrKeep(string prompt, double min, double max, double current)
             {
-                Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
-
-                if (text.Length == 0)
+                while (true)
                 {
-                    return current;
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+
+                    if (text.Length == 0)
+                    {
+                        return current;
+                    }
+
+                    if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                        || double.IsNaN(value) || double.IsInfinity(value))
+                    {
+                        Console.WriteLine("Потрібно ввести число. Спробуйте ще раз.");
+                        continue;
+                    }
+
+                    if (value < min || value > max)
+                    {
+                        Console.WriteLine($"Число має бути від {min} до {max}. Спробуйте ще раз.");
+                        continue;
+                    }
+
+                    return value;
+                }
+            }
+
+            static DateTime ReadDateOrKeep(string prompt, DateTime current)
+            {
+                while (true)
+                {
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim();
+
+                    if (text.Length == 0)
+                    {
+                        return current;
+                    }
+
+                    if (DateTime.TryParseExact(text, "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture,
+                                               DateTimeStyles.None, out DateTime date))
+                    {
+                        return date;
+                    }
+
+                    Console.WriteLine("Дату не розпізнано. Потрібен формат 12.11.2026 14:30. Повторіть знову.");
+                }
+            }
+
+            static bool ReadCashOrKeep(string prompt, bool current)
+            {
+                while (true)
+                {
+                    Console.Write(prompt);
+                    string text = (Console.ReadLine() ?? "").Trim();
+
+                    if (text.Length == 0)
+                    {
+                        return current;
+                    }
+
+                    if (text == "1")
+                    {
+                        return true;
+                    }
+
+                    if (text == "2")
+                    {
+                        return false;
+                    }
+
+                    Console.WriteLine("Введіть 1 (готівка), 2 (картка) або натисніть Enter.");
+                }
+            }
+
+            static decimal CalcCost(double distanceKm, decimal ratePerKm)
+            {
+                return Math.Round((decimal)distanceKm * ratePerKm, 2);
+            }
+
+            static int IndexOfId(int[] ids, int count, int id)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    if (ids[i] == id) return i;
+                }
+                return -1;
+            }
+
+            static bool Store(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string driver, DateTime date, string pickup, string destination, double distance, decimal rate, bool cash)
+            {
+                if (count >= Capacity) return false;
+
+                ids[count] = nextId;
+                drivers[count] = driver;
+                tripDates[count] = date;
+                pickupAddresses[count] = pickup;
+                destinations[count] = destination;
+                distances[count] = distance;
+                ratesPerKm[count] = rate;
+                isCash[count] = cash;
+
+                count++;
+                nextId++;
+                return true;
+            }
+
+            static void AddTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+            {
+                if (count >= Capacity)
+                {
+                    Console.WriteLine("Сховище заповнене. Додати нову поїздку неможливо.");
+                    return;
                 }
 
-                if (text == "1")
+                string driver = ReadText("Водій: ");
+                DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
+                string pickup = ReadText("Адреса подачі: ");
+                string destination = ReadText("Адреса призначення: ");
+                double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
+                decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
+                int payChoice = ReadInt("Оплата (1 — готівка, 2 — картка): ", 1, 2);
+                bool cash = payChoice == 1;
+
+                int assignedId = nextId;
+                if (Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    driver, date, pickup, destination, distance, rate, cash))
                 {
-                    return true;
+                    Console.WriteLine($"Поїздку додано. Присвоєно номер №{assignedId}.");
+                }
+                else
+                {
+                    Console.WriteLine("Не вдалося зберегти поїздку.");
+                }
+            }
+
+            static void PrintAll(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            {
+                if (count == 0)
+                {
+                    Console.WriteLine("Поїздок поки немає.");
+                    return;
                 }
 
-                if (text == "2")
+                PrintTableHeader();
+
+                for (int i = 0; i < count; i++)
                 {
+                    PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                }
+
+                Console.WriteLine(new string('-', 125));
+                decimal total = TotalRevenue(distances, ratesPerKm, count);
+                Console.WriteLine($"Усього поїздок: {count}, загальний виторг: {total:F2} грн.");
+                PrintCounter(count);
+
+                PrintDriverRevenue(drivers, distances, ratesPerKm, count);
+            }
+            static void PrintTableHeader()
+            {
+                Console.WriteLine();
+                Console.WriteLine($"{"№",3} | {"Водій",-12} | {"Дата й час",-16} | {"Звідки",-20} | " +
+                                  $"{"Куди",-20} | {"Км",7} | {"Тариф",7} | {"Оплата",-7} | {"Вартість",9}");
+                Console.WriteLine(new string('-', 125));
+            }
+
+            static void PrintRow(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
+            {
+                string pay = isCash[index] ? "готівка" : "картка";
+                decimal cost = CalcCost(distances[index], ratesPerKm[index]);
+
+                Console.WriteLine($"{ids[index],3} | {drivers[index],-12} | {tripDates[index]:dd.MM.yyyy HH:mm} | " +
+                                  $"{pickupAddresses[index],-20} | {destinations[index],-20} | " +
+                                  $"{distances[index],7:F1} | {ratesPerKm[index],7:F2} | {pay,-7} | {cost,9:F2}");
+            }
+
+            static decimal TotalRevenue(double[] distances, decimal[] ratesPerKm, int count)
+            {
+                decimal total = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    total += CalcCost(distances[i], ratesPerKm[i]);
+                }
+                return total;
+            }
+
+            static int CollectDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
+                                            string[] driverNames, decimal[] driverSums)
+            {
+                int n = 0;
+
+                for (int i = 0; i < count; i++)
+                {
+                    int k = -1;
+                    for (int j = 0; j < n; j++)
+                    {
+                        if (driverNames[j] == drivers[i]) { k = j; break; }
+                    }
+                    if (k == -1)
+                    {
+                        k = n;
+                        driverNames[n] = drivers[i];
+                        n++;
+                    }
+                    driverSums[k] += CalcCost(distances[i], ratesPerKm[i]);
+                }
+
+                return n;
+            }
+
+            static void PrintDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
+            {
+                string[] names = new string[count];
+                decimal[] sums = new decimal[count];
+                int n = CollectDriverRevenue(drivers, distances, ratesPerKm, count, names, sums);
+
+                Console.WriteLine("Виторг по водіях:");
+                for (int j = 0; j < n; j++)
+                {
+                    Console.WriteLine($"  {names[j],-12} {sums[j],10:F2} грн");
+                }
+            }
+
+            static bool CalcSummary(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
+                            string[] driverNames, decimal[] driverSums,
+                            out int tripCount, out int driverCount,
+                            out double maxDistance, out int maxIndex,
+                            out double minDistance, out int minIndex,
+                            out double averageDistance)
+            {
+                driverCount = 0;
+
+                if (count == 0)
+                {
+                    tripCount = 0;
+                    maxDistance = 0;
+                    maxIndex = -1;
+                    minDistance = 0;
+                    minIndex = -1;
+                    averageDistance = 0;
                     return false;
                 }
 
-                Console.WriteLine("Введіть 1 (готівка), 2 (картка) або натисніть Enter.");
-            }
-        }
+                tripCount = count;
+                maxDistance = distances[0];
+                maxIndex = 0;
+                minDistance = distances[0];
+                minIndex = 0;
+                double distanceSum = 0;
 
-        static decimal CalcCost(double distanceKm, decimal ratePerKm)
-        {
-            return Math.Round((decimal)distanceKm * ratePerKm, 2);
-        }
-
-        static int IndexOfId(int[] ids, int count, int id)
-        {
-            for (int i = 0; i < count; i++)
-            {
-                if (ids[i] == id) return i;
-            }
-            return -1;
-        }
-
-        static bool Store(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string driver, DateTime date, string pickup, string destination, double distance, decimal rate, bool cash)
-        {
-            if (count >= Capacity) return false;
-
-            ids[count] = nextId;
-            drivers[count] = driver;
-            tripDates[count] = date;
-            pickupAddresses[count] = pickup;
-            destinations[count] = destination;
-            distances[count] = distance;
-            ratesPerKm[count] = rate;
-            isCash[count] = cash;
-
-            count++;
-            nextId++;
-            return true;
-        }
-
-        static void AddTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
-        {
-            if (count >= Capacity)
-            {
-                Console.WriteLine("Сховище заповнене. Додати нову поїздку неможливо.");
-                return;
-            }
-
-            string driver = ReadText("Водій: ");
-            DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
-            string pickup = ReadText("Адреса подачі: ");
-            string destination = ReadText("Адреса призначення: ");
-            double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
-            decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
-            int payChoice = ReadInt("Оплата (1 — готівка, 2 — картка): ", 1, 2);
-            bool cash = payChoice == 1;
-
-            int assignedId = nextId;
-            if (Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                driver, date, pickup, destination, distance, rate, cash))
-            {
-                Console.WriteLine($"Поїздку додано. Присвоєно номер №{assignedId}.");
-            }
-            else
-            {
-                Console.WriteLine("Не вдалося зберегти поїздку.");
-            }
-        }
-
-        static void PrintAll(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
-        {
-            if (count == 0)
-            {
-                Console.WriteLine("Поїздок поки немає.");
-                return;
-            }
-
-            PrintTableHeader();
-
-            for (int i = 0; i < count; i++)
-            {
-                PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
-            }
-
-            Console.WriteLine(new string('-', 125));
-            decimal total = TotalRevenue(distances, ratesPerKm, count);
-            Console.WriteLine($"Усього поїздок: {count}, загальний виторг: {total:F2} грн.");
-            PrintCounter(count);
-
-            PrintDriverRevenue(drivers, distances, ratesPerKm, count);
-        }
-        static void PrintTableHeader()
-        {
-            Console.WriteLine();
-            Console.WriteLine($"{"№",3} | {"Водій",-12} | {"Дата й час",-16} | {"Звідки",-20} | " +
-                              $"{"Куди",-20} | {"Км",7} | {"Тариф",7} | {"Оплата",-7} | {"Вартість",9}");
-            Console.WriteLine(new string('-', 125));
-        }
-
-        static void PrintRow(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
-        {
-            string pay = isCash[index] ? "готівка" : "картка";
-            decimal cost = CalcCost(distances[index], ratesPerKm[index]);
-
-            Console.WriteLine($"{ids[index],3} | {drivers[index],-12} | {tripDates[index]:dd.MM.yyyy HH:mm} | " +
-                              $"{pickupAddresses[index],-20} | {destinations[index],-20} | " +
-                              $"{distances[index],7:F1} | {ratesPerKm[index],7:F2} | {pay,-7} | {cost,9:F2}");
-        }
-
-        static decimal TotalRevenue(double[] distances, decimal[] ratesPerKm, int count)
-        {
-            decimal total = 0;
-            for (int i = 0; i < count; i++)
-            {
-                total += CalcCost(distances[i], ratesPerKm[i]);
-            }
-            return total;
-        }
-
-        static int CollectDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
-                                        string[] driverNames, decimal[] driverSums)
-        {
-            int n = 0;
-
-            for (int i = 0; i < count; i++)
-            {
-                int k = -1;
-                for (int j = 0; j < n; j++)
+                for (int i = 0; i < count; i++)
                 {
-                    if (driverNames[j] == drivers[i]) { k = j; break; }
-                }
-                if (k == -1)
-                {
-                    k = n;
-                    driverNames[n] = drivers[i];
-                    n++;
-                }
-                driverSums[k] += CalcCost(distances[i], ratesPerKm[i]);
-            }
+                    distanceSum += distances[i];
 
-            return n;
-        }
+                    if (distances[i] > maxDistance)
+                    {
+                        maxDistance = distances[i];
+                        maxIndex = i;
+                    }
 
-        static void PrintDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
-        {
-            string[] names = new string[count];
-            decimal[] sums = new decimal[count];
-            int n = CollectDriverRevenue(drivers, distances, ratesPerKm, count, names, sums);
+                    if (distances[i] < minDistance)
+                    {
+                        minDistance = distances[i];
+                        minIndex = i;
+                    }
 
-            Console.WriteLine("Виторг по водіях:");
-            for (int j = 0; j < n; j++)
-            {
-                Console.WriteLine($"  {names[j],-12} {sums[j],10:F2} грн");
-            }
-        }
+                    int k = -1;
+                    for (int j = 0; j < driverCount; j++)
+                    {
+                        if (driverNames[j] == drivers[i])
+                        {
+                            k = j;
+                            break;
+                        }
+                    }
 
-        static bool CalcSummary(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
-                        string[] driverNames, decimal[] driverSums,
-                        out int tripCount, out int driverCount,
-                        out double maxDistance, out int maxIndex,
-                        out double minDistance, out int minIndex,
-                        out double averageDistance)
-        {
-            driverCount = 0;
+                    if (k == -1)
+                    {
+                        k = driverCount;
+                        driverNames[k] = drivers[i];
+                        driverCount++;
+                    }
 
-            if (count == 0)
-            {
-                tripCount = 0;
-                maxDistance = 0;
-                maxIndex = -1;
-                minDistance = 0;
-                minIndex = -1;
-                averageDistance = 0;
-                return false;
-            }
-
-            tripCount = count;
-            maxDistance = distances[0];
-            maxIndex = 0;
-            minDistance = distances[0];
-            minIndex = 0;
-            double distanceSum = 0;
-
-            for (int i = 0; i < count; i++)
-            {
-                distanceSum += distances[i];
-
-                if (distances[i] > maxDistance)
-                {
-                    maxDistance = distances[i];
-                    maxIndex = i;
+                    driverSums[k] += CalcCost(distances[i], ratesPerKm[i]);
                 }
 
-                if (distances[i] < minDistance)
+                averageDistance = distanceSum / count;
+                return true;
+            }
+
+            static void ShowSummary(int[] ids, string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
+            {
+                string[] driverNames = new string[count];
+                decimal[] driverSums = new decimal[count];
+
+                if (!CalcSummary(drivers, distances, ratesPerKm, count, driverNames, driverSums,
+                                 out int tripCount, out int driverCount,
+                                 out double maxDistance, out int maxIndex,
+                                 out double minDistance, out int minIndex,
+                                 out double averageDistance))
                 {
-                    minDistance = distances[i];
-                    minIndex = i;
+                    Console.WriteLine("Підсумки неможливі: сховище порожнє.");
+                    return;
                 }
 
-                int k = -1;
+                Console.WriteLine($"Кількість поїздок: {tripCount}");
+                Console.WriteLine($"Найбільша відстань: {maxDistance:F1} км (поїздка №{ids[maxIndex]})");
+                Console.WriteLine($"Найменша відстань: {minDistance:F1} км (поїздка №{ids[minIndex]})");
+                Console.WriteLine($"Середня відстань: {averageDistance:F2} км");
+
+                Console.WriteLine("Виторг по водіях:");
                 for (int j = 0; j < driverCount; j++)
                 {
-                    if (driverNames[j] == drivers[i])
+                    Console.WriteLine($"  {driverNames[j],-12} {driverSums[j],10:F2} грн");
+                }
+            }
+
+            static void FindById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            {
+                int id = ReadInt("Номер поїздки для пошуку: ", 1, MaxId);
+
+                int index = IndexOfId(ids, count, id);
+                if (index == -1)
+                {
+                    Console.WriteLine($"Поїздки №{id} у списку немає.");
+                    return;
+                }
+
+                Console.WriteLine($"Знайдено в позиції {index}:");
+                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+            }
+
+            static void PrintTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
+            {
+                decimal cost = CalcCost(distances[index], ratesPerKm[index]);
+
+                Console.WriteLine($"  номер:      {ids[index]}");
+                Console.WriteLine($"  водій:      {drivers[index]}");
+                Console.WriteLine($"  дата й час: {tripDates[index]:dd.MM.yyyy HH:mm}");
+                Console.WriteLine($"  звідки:     {pickupAddresses[index]}");
+                Console.WriteLine($"  куди:       {destinations[index]}");
+                Console.WriteLine($"  відстань:   {distances[index]:F1} км");
+                Console.WriteLine($"  тариф:      {ratesPerKm[index]:F2} грн/км");
+                Console.WriteLine($"  оплата:     {(isCash[index] ? "готівка" : "картка")}");
+                Console.WriteLine($"  вартість:   {cost:F2} грн");
+            }
+            static void FindByDriver(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            {
+                if (count == 0)
+                {
+                    Console.WriteLine("Поїздок поки немає.");
+                    return;
+                }
+
+                string query = ReadText("Частина імені водія: ").ToLower();
+                int found = 0;
+
+                for (int i = 0; i < count; i++)
+                {
+                    if (drivers[i].ToLower().Contains(query))
                     {
-                        k = j;
+                        if (found == 0)
+                        {
+                            PrintTableHeader();
+                        }
+
+                        PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                        found++;
+                    }
+                }
+
+                if (found == 0)
+                {
+                    Console.WriteLine($"Нічого не знайдено за запитом \"{query}\".");
+                }
+                else
+                {
+                    Console.WriteLine(new string('-', 125));
+                    Console.WriteLine($"Знайдено записів: {found}.");
+                }
+            }
+
+            static void FindByDistanceRange(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            {
+                if (count == 0)
+                {
+                    Console.WriteLine("Поїздок поки немає.");
+                    return;
+                }
+
+                double fromKm = ReadDouble("Відстань від, км: ", 0.1, 1000);
+                double toKm = ReadDouble("Відстань до, км: ", 0.1, 1000);
+
+                if (fromKm > toKm)
+                {
+                    Console.WriteLine("Нижня межа не може бути більшою за верхню.");
+                    return;
+                }
+
+                int found = 0;
+
+                for (int i = 0; i < count; i++)
+                {
+                    if (distances[i] >= fromKm && distances[i] <= toKm)
+                    {
+                        if (found == 0)
+                        {
+                            PrintTableHeader();
+                        }
+
+                        PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                        found++;
+                    }
+                }
+
+                if (found == 0)
+                {
+                    Console.WriteLine($"У діапазоні від {fromKm:F1} до {toKm:F1} км поїздок немає.");
+                }
+                else
+                {
+                    Console.WriteLine(new string('-', 125));
+                    Console.WriteLine($"Знайдено записів: {found}.");
+                }
+            }
+
+            static void FindMenu(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            {
+                Console.WriteLine("Пошук поїздок:");
+                Console.WriteLine("  1 — за номером");
+                Console.WriteLine("  2 — за частиною імені водія");
+                Console.WriteLine("  3 — за діапазоном відстані");
+                int mode = ReadInt("Оберіть вид пошуку: ", 1, 3);
+
+                switch (mode)
+                {
+                    case 1:
+                        FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
-                    }
+                    case 2:
+                        FindByDriver(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        break;
+                    case 3:
+                        FindByDistanceRange(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        break;
+                }
+            }
+
+            static void EditById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            {
+                int id = ReadInt("Номер поїздки для зміни: ", 1, MaxId);
+
+                int index = IndexOfId(ids, count, id);
+                if (index == -1)
+                {
+                    Console.WriteLine($"Поїздки №{id} у списку немає.");
+                    return;
                 }
 
-                if (k == -1)
+                Console.WriteLine("Поточний запис:");
+                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+                Console.WriteLine("Порожній Enter залишає значення без змін. Номер не змінюється.");
+
+                drivers[index] = ReadTextOrKeep($"Водій [{drivers[index]}]: ", drivers[index]);
+                tripDates[index] = ReadDateOrKeep($"Дата й час [{tripDates[index]:dd.MM.yyyy HH:mm}]: ", tripDates[index]);
+                pickupAddresses[index] = ReadTextOrKeep($"Адреса подачі [{pickupAddresses[index]}]: ", pickupAddresses[index]);
+                destinations[index] = ReadTextOrKeep($"Адреса призначення [{destinations[index]}]: ", destinations[index]);
+                distances[index] = ReadDoubleOrKeep($"Відстань, км [{distances[index]:F1}]: ", 0.1, 1000, distances[index]);
+                ratesPerKm[index] = (decimal)ReadDoubleOrKeep($"Тариф за 1 км, грн [{ratesPerKm[index]:F2}]: ", 0.1, 1000, (double)ratesPerKm[index]);
+                isCash[index] = ReadCashOrKeep($"Оплата [{(isCash[index] ? "готівка" : "картка")}] (1 — готівка, 2 — картка): ", isCash[index]);
+
+                Console.WriteLine($"Запис №{ids[index]} змінено:");
+                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+            }
+
+            static void DeleteById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
+            {
+                int id = ReadInt("Номер поїздки для видалення: ", 1, MaxId);
+
+                int index = IndexOfId(ids, count, id);
+                if (index == -1)
                 {
-                    k = driverCount;
-                    driverNames[k] = drivers[i];
-                    driverCount++;
+                    Console.WriteLine($"Поїздки №{id} у списку немає.");
+                    return;
                 }
 
-                driverSums[k] += CalcCost(distances[i], ratesPerKm[i]);
-            }
+                Console.WriteLine("Поїздка, яку буде видалено:");
+                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
 
-            averageDistance = distanceSum / count;
-            return true;
-        }
-
-        static void ShowSummary(int[] ids, string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
-        {
-            string[] driverNames = new string[count];
-            decimal[] driverSums = new decimal[count];
-
-            if (!CalcSummary(drivers, distances, ratesPerKm, count, driverNames, driverSums,
-                             out int tripCount, out int driverCount,
-                             out double maxDistance, out int maxIndex,
-                             out double minDistance, out int minIndex,
-                             out double averageDistance))
-            {
-                Console.WriteLine("Підсумки неможливі: сховище порожнє.");
-                return;
-            }
-
-            Console.WriteLine($"Кількість поїздок: {tripCount}");
-            Console.WriteLine($"Найбільша відстань: {maxDistance:F1} км (поїздка №{ids[maxIndex]})");
-            Console.WriteLine($"Найменша відстань: {minDistance:F1} км (поїздка №{ids[minIndex]})");
-            Console.WriteLine($"Середня відстань: {averageDistance:F2} км");
-
-            Console.WriteLine("Виторг по водіях:");
-            for (int j = 0; j < driverCount; j++)
-            {
-                Console.WriteLine($"  {driverNames[j],-12} {driverSums[j],10:F2} грн");
-            }
-        }
-
-        static void FindById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
-        {
-            int id = ReadInt("Номер поїздки для пошуку: ", 1, MaxId);
-
-            int index = IndexOfId(ids, count, id);
-            if (index == -1)
-            {
-                Console.WriteLine($"Поїздки №{id} у списку немає.");
-                return;
-            }
-
-            Console.WriteLine($"Знайдено в позиції {index}:");
-            PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
-        }
-
-        static void PrintTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
-        {
-            decimal cost = CalcCost(distances[index], ratesPerKm[index]);
-
-            Console.WriteLine($"  номер:      {ids[index]}");
-            Console.WriteLine($"  водій:      {drivers[index]}");
-            Console.WriteLine($"  дата й час: {tripDates[index]:dd.MM.yyyy HH:mm}");
-            Console.WriteLine($"  звідки:     {pickupAddresses[index]}");
-            Console.WriteLine($"  куди:       {destinations[index]}");
-            Console.WriteLine($"  відстань:   {distances[index]:F1} км");
-            Console.WriteLine($"  тариф:      {ratesPerKm[index]:F2} грн/км");
-            Console.WriteLine($"  оплата:     {(isCash[index] ? "готівка" : "картка")}");
-            Console.WriteLine($"  вартість:   {cost:F2} грн");
-        }
-        static void FindByDriver(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
-        {
-            if (count == 0)
-            {
-                Console.WriteLine("Поїздок поки немає.");
-                return;
-            }
-
-            string query = ReadText("Частина імені водія: ").ToLower();
-            int found = 0;
-
-            for (int i = 0; i < count; i++)
-            {
-                if (drivers[i].ToLower().Contains(query))
+                string answer = ReadText("Видалити цю поїздку? ").ToLower();
+                if (answer != "т" && answer != "так")
                 {
-                    if (found == 0)
+                    Console.WriteLine("Видалення скасовано.");
+                    return;
+                }
+
+                Console.WriteLine($"Видалено поїздку №{ids[index]} ({drivers[index]}, " +
+                                  $"{pickupAddresses[index]} — {destinations[index]}).");
+
+                RemoveTripAt(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, index);
+                PrintCounter(count);
+            }
+
+            static void RemoveTripAt(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, int index)
+            {
+                for (int i = index; i < count - 1; i++)
+                {
+                    ids[i] = ids[i + 1];
+                    drivers[i] = drivers[i + 1];
+                    tripDates[i] = tripDates[i + 1];
+                    pickupAddresses[i] = pickupAddresses[i + 1];
+                    destinations[i] = destinations[i + 1];
+                    distances[i] = distances[i + 1];
+                    ratesPerKm[i] = ratesPerKm[i + 1];
+                    isCash[i] = isCash[i + 1];
+                }
+
+                count--;
+
+                ids[count] = 0;
+                drivers[count] = "";
+                tripDates[count] = default;
+                pickupAddresses[count] = "";
+                destinations[count] = "";
+                distances[count] = 0;
+                ratesPerKm[count] = 0m;
+                isCash[count] = false;
+            }
+
+            static void CostCalculator()
+            {
+                double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
+                decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
+
+                decimal cost = CalcCost(distance, rate);
+                Console.WriteLine($"Вартість поїздки: {cost:F2} грн.");
+            }
+
+            static int CountRows(double start, double end, double step)
+            {
+                return (int)Math.Floor((end - start) / step + 1e-9) + 1;
+            }
+
+            static void Tabulate(double start, double end, double step)
+            {
+                int rows = CountRows(start, end, step);
+
+                Console.WriteLine();
+                Console.WriteLine($"Вартість поїздки за тарифом {StandardRate:F2} грн/км");
+                Console.WriteLine($"{"Відстань, км",14} | {"Вартість, грн",14}");
+                Console.WriteLine(new string('-', 31));
+
+                for (int i = 0; i < rows; i++)
+                {
+                    double distance = start + i * step;
+                    decimal cost = CalcCost(distance, StandardRate);
+                    Console.WriteLine($"{distance,14:F2} | {cost,14:F2}");
+                }
+            }
+
+            static void RunTabulation()
+            {
+                double startKm = ReadDouble("Початкова відстань, км: ", 0.1, 1000);
+                double endKm = ReadDouble("Кінцева відстань, км: ", startKm, 1000);
+                double stepKm = ReadDouble("Крок, км: ", 0.1, 1000);
+
+                int rows = CountRows(startKm, endKm, stepKm);
+                if (rows > MaxTableRows)
+                {
+                    Console.WriteLine($"Таблиця матиме {rows} рядків, а дозволено не більше {MaxTableRows}. Збільшіть крок.");
+                    return;
+                }
+
+                Tabulate(startKm, endKm, stepKm);
+            }
+
+            static void ShowAbout()
+            {
+                Console.WriteLine("Тема: служба таксі — облік поїздок.");
+                Console.WriteLine("Сутність: поїздка (один запис у сховищі, не більше 100 записів).");
+                Console.WriteLine("Дані зберігаються в паралельних масивах (один індекс — одна поїздка); вони оголошені в Main і передаються в методи параметрами.");
+                Console.WriteLine("Окремий масив double — відстані для статистики: він оголошений у Main і передається в методи параметрами.");
+                Console.WriteLine("Поля поїздки:");
+                Console.WriteLine("  номер поїздки       — int");
+                Console.WriteLine("  водій               — string");
+                Console.WriteLine("  дата й час          — DateTime");
+                Console.WriteLine("  адреса подачі       — string");
+                Console.WriteLine("  адреса призначення  — string");
+                Console.WriteLine("  відстань, км        — double");
+                Console.WriteLine("  тариф за 1 км, грн  — decimal");
+                Console.WriteLine("  спосіб оплати       — bool (true — готівка, false — картка)");
+            }
+
+            static void AddValue(double[] values, ref int count, double newValue, int capacity)
+            {
+                if (count == capacity)
+                {
+                    Console.WriteLine("Місця більше немає.");
+                    return;
+                }
+
+                values[count] = newValue;
+                count++;
+            }
+
+            static void PrintValues(double[] values, int count)
+            {
+                if (count == 0)
+                {
+                    Console.WriteLine("Список відстаней поки порожній.");
+                    return;
+                }
+
+                Console.WriteLine($"{"№",3} | {"Відстань, км",12}");
+                Console.WriteLine(new string('-', 18));
+
+                for (int i = 0; i < count; i++)
+                {
+                    Console.WriteLine($"{i + 1,3} | {values[i],12:F2}");
+                }
+            }
+
+            static void PrintValuesCounter(int count, int capacity)
+            {
+                Console.WriteLine($"Відстаней у списку: {count} зі {capacity}.");
+            }
+
+            static void Statistics(double[] values, int count, out double sum, out double average)
+            {
+                sum = 0;
+
+                for (int i = 0; i < count; i++)
+                {
+                    sum += values[i];
+                }
+
+                average = count > 0 ? sum / count : 0;
+            }
+
+            static bool FindMax(double[] values, int count, out double max, out int maxIndex)
+            {
+                if (count == 0)
+                {
+                    max = 0;
+                    maxIndex = -1;
+                    return false;
+                }
+
+                max = values[0];
+                maxIndex = 0;
+
+                for (int i = 1; i < count; i++)
+                {
+                    if (values[i] > max)
                     {
-                        PrintTableHeader();
+                        max = values[i];
+                        maxIndex = i;
                     }
-
-                    PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
-                    found++;
                 }
+
+                return true;
             }
 
-            if (found == 0)
+            static void ShowStatistics(double[] values, int count)
             {
-                Console.WriteLine($"Нічого не знайдено за запитом \"{query}\".");
-            }
-            else
-            {
-                Console.WriteLine(new string('-', 125));
-                Console.WriteLine($"Знайдено записів: {found}.");
-            }
-        }
+                PrintValues(values, count);
 
-        static void FindByDistanceRange(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
-        {
-            if (count == 0)
-            {
-                Console.WriteLine("Поїздок поки немає.");
-                return;
-            }
+                Statistics(values, count, out double sum, out double average);
+                Console.WriteLine($"Сума відстаней: {sum:F2} км, середня: {average:F2} км.");
 
-            double fromKm = ReadDouble("Відстань від, км: ", 0.1, 1000);
-            double toKm = ReadDouble("Відстань до, км: ", 0.1, 1000);
-
-            if (fromKm > toKm)
-            {
-                Console.WriteLine("Нижня межа не може бути більшою за верхню.");
-                return;
-            }
-
-            int found = 0;
-
-            for (int i = 0; i < count; i++)
-            {
-                if (distances[i] >= fromKm && distances[i] <= toKm)
+                if (FindMax(values, count, out double max, out int maxIndex))
                 {
-                    if (found == 0)
-                    {
-                        PrintTableHeader();
-                    }
-
-                    PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
-                    found++;
+                    Console.WriteLine($"Найбільша відстань: {max:F2} км (номер {maxIndex + 1}).");
                 }
-            }
-
-            if (found == 0)
-            {
-                Console.WriteLine($"У діапазоні від {fromKm:F1} до {toKm:F1} км поїздок немає.");
-            }
-            else
-            {
-                Console.WriteLine(new string('-', 125));
-                Console.WriteLine($"Знайдено записів: {found}.");
-            }
-        }
-
-        static void FindMenu(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
-        {
-            Console.WriteLine("Пошук поїздок:");
-            Console.WriteLine("  1 — за номером");
-            Console.WriteLine("  2 — за частиною імені водія");
-            Console.WriteLine("  3 — за діапазоном відстані");
-            int mode = ReadInt("Оберіть вид пошуку: ", 1, 3);
-
-            switch (mode)
-            {
-                case 1:
-                    FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
-                    break;
-                case 2:
-                    FindByDriver(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
-                    break;
-                case 3:
-                    FindByDistanceRange(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
-                    break;
-            }
-        }
-
-        static void EditById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
-        {
-            int id = ReadInt("Номер поїздки для зміни: ", 1, MaxId);
-
-            int index = IndexOfId(ids, count, id);
-            if (index == -1)
-            {
-                Console.WriteLine($"Поїздки №{id} у списку немає.");
-                return;
-            }
-
-            Console.WriteLine("Поточний запис:");
-            PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
-            Console.WriteLine("Порожній Enter залишає значення без змін. Номер не змінюється.");
-
-            drivers[index] = ReadTextOrKeep($"Водій [{drivers[index]}]: ", drivers[index]);
-            tripDates[index] = ReadDateOrKeep($"Дата й час [{tripDates[index]:dd.MM.yyyy HH:mm}]: ", tripDates[index]);
-            pickupAddresses[index] = ReadTextOrKeep($"Адреса подачі [{pickupAddresses[index]}]: ", pickupAddresses[index]);
-            destinations[index] = ReadTextOrKeep($"Адреса призначення [{destinations[index]}]: ", destinations[index]);
-            distances[index] = ReadDoubleOrKeep($"Відстань, км [{distances[index]:F1}]: ", 0.1, 1000, distances[index]);
-            ratesPerKm[index] = (decimal)ReadDoubleOrKeep($"Тариф за 1 км, грн [{ratesPerKm[index]:F2}]: ", 0.1, 1000, (double)ratesPerKm[index]);
-            isCash[index] = ReadCashOrKeep($"Оплата [{(isCash[index] ? "готівка" : "картка")}] (1 — готівка, 2 — картка): ", isCash[index]);
-
-            Console.WriteLine($"Запис №{ids[index]} змінено:");
-            PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
-        }
-
-        static void DeleteById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
-        {
-            int id = ReadInt("Номер поїздки для видалення: ", 1, MaxId);
-
-            int index = IndexOfId(ids, count, id);
-            if (index == -1)
-            {
-                Console.WriteLine($"Поїздки №{id} у списку немає.");
-                return;
-            }
-
-            Console.WriteLine("Поїздка, яку буде видалено:");
-            PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
-
-            string answer = ReadText("Видалити цю поїздку? ").ToLower();
-            if (answer != "т" && answer != "так")
-            {
-                Console.WriteLine("Видалення скасовано.");
-                return;
-            }
-
-            Console.WriteLine($"Видалено поїздку №{ids[index]} ({drivers[index]}, " +
-                              $"{pickupAddresses[index]} — {destinations[index]}).");
-
-            RemoveTripAt(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, index);
-            PrintCounter(count);
-        }
-
-        static void RemoveTripAt(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, int index)
-        {
-            for (int i = index; i < count - 1; i++)
-            {
-                ids[i] = ids[i + 1];
-                drivers[i] = drivers[i + 1];
-                tripDates[i] = tripDates[i + 1];
-                pickupAddresses[i] = pickupAddresses[i + 1];
-                destinations[i] = destinations[i + 1];
-                distances[i] = distances[i + 1];
-                ratesPerKm[i] = ratesPerKm[i + 1];
-                isCash[i] = isCash[i + 1];
-            }
-
-            count--;
-
-            ids[count] = 0;
-            drivers[count] = "";
-            tripDates[count] = default;
-            pickupAddresses[count] = "";
-            destinations[count] = "";
-            distances[count] = 0;
-            ratesPerKm[count] = 0m;
-            isCash[count] = false;
-        }
-
-        static void CostCalculator()
-        {
-            double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
-            decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
-
-            decimal cost = CalcCost(distance, rate);
-            Console.WriteLine($"Вартість поїздки: {cost:F2} грн.");
-        }
-
-        static int CountRows(double start, double end, double step)
-        {
-            return (int)Math.Floor((end - start) / step + 1e-9) + 1;
-        }
-
-        static void Tabulate(double start, double end, double step)
-        {
-            int rows = CountRows(start, end, step);
-
-            Console.WriteLine();
-            Console.WriteLine($"Вартість поїздки за тарифом {StandardRate:F2} грн/км");
-            Console.WriteLine($"{"Відстань, км",14} | {"Вартість, грн",14}");
-            Console.WriteLine(new string('-', 31));
-
-            for (int i = 0; i < rows; i++)
-            {
-                double distance = start + i * step;
-                decimal cost = CalcCost(distance, StandardRate);
-                Console.WriteLine($"{distance,14:F2} | {cost,14:F2}");
-            }
-        }
-
-        static void RunTabulation()
-        {
-            double startKm = ReadDouble("Початкова відстань, км: ", 0.1, 1000);
-            double endKm = ReadDouble("Кінцева відстань, км: ", startKm, 1000);
-            double stepKm = ReadDouble("Крок, км: ", 0.1, 1000);
-
-            int rows = CountRows(startKm, endKm, stepKm);
-            if (rows > MaxTableRows)
-            {
-                Console.WriteLine($"Таблиця матиме {rows} рядків, а дозволено не більше {MaxTableRows}. Збільшіть крок.");
-                return;
-            }
-
-            Tabulate(startKm, endKm, stepKm);
-        }
-
-        static void ShowAbout()
-        {
-            Console.WriteLine("Тема: служба таксі — облік поїздок.");
-            Console.WriteLine("Сутність: поїздка (один запис у сховищі, не більше 100 записів).");
-            Console.WriteLine("Дані зберігаються в паралельних масивах (один індекс — одна поїздка); вони оголошені в Main і передаються в методи параметрами.");
-            Console.WriteLine("Окремий масив double — відстані для статистики: він оголошений у Main і передається в методи параметрами.");
-            Console.WriteLine("Поля поїздки:");
-            Console.WriteLine("  номер поїздки       — int");
-            Console.WriteLine("  водій               — string");
-            Console.WriteLine("  дата й час          — DateTime");
-            Console.WriteLine("  адреса подачі       — string");
-            Console.WriteLine("  адреса призначення  — string");
-            Console.WriteLine("  відстань, км        — double");
-            Console.WriteLine("  тариф за 1 км, грн  — decimal");
-            Console.WriteLine("  спосіб оплати       — bool (true — готівка, false — картка)");
-        }
-
-        static void AddValue(double[] values, ref int count, double newValue, int capacity)
-        {
-            if (count == capacity)
-            {
-                Console.WriteLine("Місця більше немає.");
-                return;
-            }
-
-            values[count] = newValue;
-            count++;
-        }
-
-        static void PrintValues(double[] values, int count)
-        {
-            if (count == 0)
-            {
-                Console.WriteLine("Список відстаней поки порожній.");
-                return;
-            }
-
-            Console.WriteLine($"{"№",3} | {"Відстань, км",12}");
-            Console.WriteLine(new string('-', 18));
-
-            for (int i = 0; i < count; i++)
-            {
-                Console.WriteLine($"{i + 1,3} | {values[i],12:F2}");
-            }
-        }
-
-        static void PrintValuesCounter(int count, int capacity)
-        {
-            Console.WriteLine($"Відстаней у списку: {count} зі {capacity}.");
-        }
-
-        static void Statistics(double[] values, int count, out double sum, out double average)
-        {
-            sum = 0;
-
-            for (int i = 0; i < count; i++)
-            {
-                sum += values[i];
-            }
-
-            average = count > 0 ? sum / count : 0;
-        }
-
-        static bool FindMax(double[] values, int count, out double max, out int maxIndex)
-        {
-            if (count == 0)
-            {
-                max = 0;
-                maxIndex = -1;
-                return false;
-            }
-
-            max = values[0];
-            maxIndex = 0;
-
-            for (int i = 1; i < count; i++)
-            {
-                if (values[i] > max)
+                else
                 {
-                    max = values[i];
-                    maxIndex = i;
+                    Console.WriteLine("Найбільшої відстані немає: список порожній.");
                 }
             }
 
-            return true;
-        }
-
-        static void ShowStatistics(double[] values, int count)
-        {
-            PrintValues(values, count);
-
-            Statistics(values, count, out double sum, out double average);
-            Console.WriteLine($"Сума відстаней: {sum:F2} км, середня: {average:F2} км.");
-
-            if (FindMax(values, count, out double max, out int maxIndex))
+            static void RemoveAt(double[] values, ref int count, int index)
             {
-                Console.WriteLine($"Найбільша відстань: {max:F2} км (номер {maxIndex + 1}).");
-            }
-            else
-            {
-                Console.WriteLine("Найбільшої відстані немає: список порожній.");
-            }
-        }
+                if (index < 0 || index >= count)
+                {
+                    Console.WriteLine($"Неправильний номер: {index + 1}. Нічого не змінено.");
+                    return;
+                }
 
-        static void RemoveAt(double[] values, ref int count, int index)
-        {
-            if (index < 0 || index >= count)
-            {
-                Console.WriteLine($"Неправильний номер: {index + 1}. Нічого не змінено.");
-                return;
+                for (int i = index; i < count - 1; i++)
+                {
+                    values[i] = values[i + 1];
+                }
+
+                count--;
+                values[count] = 0;
             }
 
-            for (int i = index; i < count - 1; i++)
+            static void TryChangeInt(int number)
             {
-                values[i] = values[i + 1];
+                number += 100;
+                Console.WriteLine($"  у методі TryChangeInt: {number}");
             }
 
-            count--;
-            values[count] = 0;
-        }
+            static void ChangeElement(double[] array)
+            {
+                array[0] += 100;
+                Console.WriteLine($"  у методі ChangeElement:{array[0]}");
+            }
 
-        static void TryChangeInt(int number)
-        {
-            number += 100;
-            Console.WriteLine($"  у методі TryChangeInt: {number}");
-        }
+            static void ShowValueVsReference()
+            {
+                int number = 5;
+                double[] array = { 5, 6, 7 };
 
-        static void ChangeElement(double[] array)
-        {
-            array[0] += 100;
-            Console.WriteLine($"  у методі ChangeElement:{array[0]}");
-        }
+                Console.WriteLine("Значимий тип:");
+                Console.WriteLine($"  до виклику: {number}");
+                TryChangeInt(number);
+                Console.WriteLine($"  після виклику:{number}");
 
-        static void ShowValueVsReference()
-        {
-            int number = 5;
-            double[] array = { 5, 6, 7 };
-
-            Console.WriteLine("Значимий тип:");
-            Console.WriteLine($"  до виклику: {number}");
-            TryChangeInt(number);
-            Console.WriteLine($"  після виклику:{number}");
-
-            Console.WriteLine();
-            Console.WriteLine("Посилальний тип:");
-            Console.WriteLine($"  до виклику: {array[0]}");
-            ChangeElement(array);
-            Console.WriteLine($"  після виклику: {array[0]}");
+                Console.WriteLine();
+                Console.WriteLine("Посилальний тип:");
+                Console.WriteLine($"  до виклику: {array[0]}");
+                ChangeElement(array);
+                Console.WriteLine($"  після виклику: {array[0]}");
+            }
         }
     }
-}
+
