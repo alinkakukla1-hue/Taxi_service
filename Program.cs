@@ -779,20 +779,20 @@ namespace Taxi_service
                     return;
                 }
 
+                Console.WriteLine($"Видалено поїздку №{ids[index]} ({drivers[index]}, " +
+                                  $"{pickupAddresses[index]} — {destinations[index]}).");
                 Console.WriteLine("Поїздка, яку буде видалено:");
                 PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
 
-                string answer = ReadText("Видалити цю поїздку? ").ToLower();
-                if (answer != "т" && answer != "так")
-                {
-                    Console.WriteLine("Видалення скасовано.");
-                    return;
-                }
+                string answer = ReadText("Видалити цю поїздку? (т/н): ").ToLower();
+                
+                   if (answer != "т" && answer != "так")
+                   {
+                         Console.WriteLine("Видалення скасовано.");
+                         return;
+                   }
 
-                Console.WriteLine($"Видалено поїздку №{ids[index]} ({drivers[index]}, " +
-                                  $"{pickupAddresses[index]} — {destinations[index]}).");
-
-                RemoveTripAt(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, index);
+            RemoveTripAt(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, index);
                 PrintCounter(count);
             }
 
