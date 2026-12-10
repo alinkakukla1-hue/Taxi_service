@@ -28,9 +28,6 @@ namespace Taxi_service
             int[] dirCodes = new int[DirCapacity];
             string[] dirNames = new string[DirCapacity];
             bool[] dirActive = new bool[DirCapacity];
-            int dirCount = 0;
-            int dirNextCode = 1;
-
             double newValue = 0;
             int removeNumber = 0;
 
@@ -206,7 +203,35 @@ namespace Taxi_service
 
                 Console.WriteLine($"Позицій у довіднику: {dirCount} зі {DirCapacity}.");
             }
+            static int IndexOfDirCode(int[] dirCodes, int dirCount, int code)
+             {
+                 for (int i = 0; i < dirCount; i++)
+                if (dirCodes[i] == code) return i;
+                return -1;
+              }
 
+            static void DisableDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, int dirNextCode)
+           {
+            PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
+            if (dirCount == 0) return;
+
+            int code = ReadInt("Код водія, якого вимкнути: ", 1, dirNextCode - 1);
+            int index = IndexOfDirCode(dirCodes, dirCount, code);
+            if (index == -1) { Console.WriteLine("Такого коду немає."); return; }
+
+            dirActive[index] = false;
+            Console.WriteLine($"Водія {dirNames[index]} вимкнено.");
+        }
+
+            static void DirectoryMenu(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
+        {
+            int mode = ReadInt("1 — додати, 2 — переглянути, 3 — вимкнути: ", 1, 3);
+
+            if (mode == 1) AddDirectoryItem(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
+            else if (mode == 2) PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
+            else DisableDirectoryItem(dirCodes, dirNames, dirActive, dirCount, dirNextCode);
+            
+        }
             static int ReadInt(string prompt, int min, int max)
             {
                 while (true)
