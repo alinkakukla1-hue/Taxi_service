@@ -124,6 +124,7 @@ namespace Taxi_service
 
             static void ShowMenu(int count)
             {
+                Console.WriteLine("=== Служба таксі ==="); 
                 Console.WriteLine("1: додати поїздку");
                 Console.WriteLine("2: показати всі поїздки");
                 Console.WriteLine("3: знайти поїздки за умовою");
@@ -280,9 +281,9 @@ namespace Taxi_service
             dirNextCode++;
             return dirCodes[dirCount - 1];
         }
-        static double[,] BuildGrid(int[] drivers, int[] dirCodes, int dirCount, DateTime[] tripDates, double[] distances, int count)
+        static double[,] BuildGrid(int[] drivers, int[] dirCodes, int dirCount, DateTime[] tripDates, double[] distances, int count, bool sumMode)
         {
-            double[,] grid = new double[dirCount, 12];
+            double[,] grid = new double[dirCount + 1, 13];
 
             for (int i = 0; i < count; i++)
             {
@@ -290,12 +291,37 @@ namespace Taxi_service
                 if (row == -1) continue;
 
                 int col = tripDates[i].Month - 1;
-                grid[row, col] += 1;
+                grid[row, col] += sumMode ? distances[i] : 1;
             }
 
+            AddTotals(grid);
             return grid;
         }
 
+        static void AddTotals(double[,] grid)
+        {
+            int lastRow = grid.GetLength(0) - 1;
+            int lastCol = grid.GetLength(1) - 1;
+
+            for (int r = 0; r < lastRow; r++)
+            {
+                double rowSum = 0;
+                for (int c = 0; c < lastCol; c++)
+                {
+                    rowSum += grid[r, c];
+                    grid[lastRow, c] += grid[r, c];
+                }
+                grid[r, lastCol] = rowSum;
+            }
+
+            double sumRows = 0, sumCols = 0;
+            for (int r = 0; r < lastRow; r++) sumRows += grid[r, lastCol];
+            for (int c = 0; c < lastCol; c++) sumCols += grid[lastRow, c];
+
+            grid[lastRow, lastCol] = sumRows;
+            Console.WriteLine($"Сума підсумків рядків: {sumRows:0.#}, стовпців: {sumCols:0.#}");
+            Console.WriteLine(Math.Abs(sumRows - sumCols) < 0.001 ? "Підсумки збігаються." : "Підсумки НЕ збігаються!");
+        }
         static void PrintGrid(string[] dirNames, int dirCount, double[,] grid)
         {
             Console.Write($"{"Водій",-20}");
@@ -317,7 +343,8 @@ namespace Taxi_service
             if (dirCount == 0) { Console.WriteLine("Довідник водіїв порожній."); return; }
             if (count == 0) { Console.WriteLine("Поїздок поки немає."); return; }
 
-            double[,] grid = BuildGrid(drivers, dirCodes, dirCount, tripDates, distances, count);
+            bool sumMode = ReadInt("1 — кількість поїздок, 2 — сума кілометрів: ", 1, 2) == 2;
+            double[,] grid = BuildGrid(drivers, dirCodes, dirCount, tripDates, distances, count, sumMode);
             PrintGrid(dirNames, dirCount, grid);
         }
         static int ReadInt(string prompt, int min, int max)
@@ -499,32 +526,38 @@ namespace Taxi_service
                 return -1;
             }
 
-        static bool Store(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string driver, DateTime date, string pickup, string destination, double distance, decimal rate, bool cash)
+        static bool Store(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode,DateTime[] tripDates, string[] pickupAddresses,string[] destinations, double[] distances,decimal[] ratesPerKm, bool[] isCash,ref int count, ref int nextId,string driver, DateTime date, string pickup,string destination, double distance,decimal rate, bool cash)
         {
-                if (count >= Capacity) return false;
+            if (count >= Capacity) return false;
 
-            int driverCode = GetOrAddDriver(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, driver);
+            int driverCode = GetOrAddDriver(
+                dirCodes, dirNames, dirActive,
+                ref dirCount, ref dirNextCode, driver);
 
             if (driverCode == -1) return false;
+
+            ids[count] = nextId;
+            drivers[count] = driverCode;
             tripDates[count] = date;
-                pickupAddresses[count] = pickup;
-                destinations[count] = destination;
-                distances[count] = distance;
-                ratesPerKm[count] = rate;
-                isCash[count] = cash;
+            pickupAddresses[count] = pickup;
+            destinations[count] = destination;
+            distances[count] = distance;
+            ratesPerKm[count] = rate;
+            isCash[count] = cash;
 
-                count++;
-                nextId++;
-                return true;
-            }
+            count++;
+            nextId++;
 
-            static void AddTrip(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+            return true;
+        }
+
+        static void AddTrip(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        {
+            if (count >= Capacity)
             {
-                if (count >= Capacity)
-                {
-                    Console.WriteLine("Сховище заповнене. Додати нову поїздку неможливо.");
-                    return;
-                }
+                Console.WriteLine("Сховище заповнене. Додати нову поїздку неможливо.");
+                return;
+            }
 
             int driverCode = ChooseDriver(dirCodes, dirNames, dirActive, dirCount, false);
             if (driverCode == -1)
@@ -533,27 +566,29 @@ namespace Taxi_service
                 return;
             }
             DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
-                string pickup = ReadText("Адреса подачі: ");
-                string destination = ReadText("Адреса призначення: ");
-                double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
-                decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
-                int payChoice = ReadInt("Оплата (1 — готівка, 2 — картка): ", 1, 2);
-                bool cash = payChoice == 1;
+            string pickup = ReadText("Адреса подачі: ");
+            string destination = ReadText("Адреса призначення: ");
+            double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
+            decimal rate = (decimal)ReadDouble("Тариф за 1 км, грн: ", 0.1, 1000);
+            int payChoice = ReadInt("Оплата (1 — готівка, 2 — картка): ", 1, 2);
+            bool cash = payChoice == 1;
 
-                int assignedId = nextId;
-            if (Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId))
+            int assignedId = nextId;
+
+            if (Store(ids, drivers, dirCodes, dirNames, dirActive,
+                ref dirCount, ref dirNextCode, tripDates, pickupAddresses,
+                destinations, distances, ratesPerKm, isCash,
+                ref count, ref nextId,
+                DriverName(dirCodes, dirNames, dirCount, driverCode),
+                date, pickup, destination, distance, rate, cash))
             {
-                    Console.WriteLine($"Поїздку додано. Присвоєно номер №{assignedId}.");
-                }
-                else
-                {
-                    Console.WriteLine("Не вдалося зберегти поїздку.");
-                }
+                Console.WriteLine($"Поїздку додано. Присвоєно номер №{assignedId}.");
             }
+            else
+            {
+                Console.WriteLine("Не вдалося зберегти поїздку.");
 
-        private static bool Store(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
-        {
-            throw new NotImplementedException();
+            }
         }
 
         static void PrintAll(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
