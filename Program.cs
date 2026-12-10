@@ -37,7 +37,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 15);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 16);
 
                 if (choice == 0)
                 {
@@ -63,7 +63,7 @@ namespace Taxi_service
                         DeleteById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
                         break;
                     case 6:
-                        CostCalculator();
+                        ShowPivot(drivers, dirCodes, dirNames, dirCount, tripDates, distances, count);
                         break;
                     case 7:
                         RunTabulation();
@@ -94,6 +94,9 @@ namespace Taxi_service
                         break;
                     case 15:
                         DirectoryMenu(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
+                        break;
+                    case 16:
+                        CostCalculator();
                         break;
                 }
             }
@@ -126,7 +129,7 @@ namespace Taxi_service
                 Console.WriteLine("3: знайти поїздки за умовою");
                 Console.WriteLine("4: змінити поїздку за номером");
                 Console.WriteLine("5: видалити поїздку за номером");
-                Console.WriteLine("6: порахувати вартість поїздки");
+                Console.WriteLine("6: зведена таблиця");
                 Console.WriteLine("7: таблиця вартості за відстанню");
                 Console.WriteLine("8: про програму");
                 Console.WriteLine("9: додати відстань до списку");
@@ -136,6 +139,7 @@ namespace Taxi_service
                 Console.WriteLine("13: заповнити тестовими поїздками");
                 Console.WriteLine("14: підсумки по поїздках");
                 Console.WriteLine("15: довідник водіїв");
+                Console.WriteLine("16: порахувати вартість поїздки");
                 Console.WriteLine("0: вихід");
             }
 
@@ -275,6 +279,46 @@ namespace Taxi_service
             dirCount++;
             dirNextCode++;
             return dirCodes[dirCount - 1];
+        }
+        static double[,] BuildGrid(int[] drivers, int[] dirCodes, int dirCount, DateTime[] tripDates, double[] distances, int count)
+        {
+            double[,] grid = new double[dirCount, 12];
+
+            for (int i = 0; i < count; i++)
+            {
+                int row = IndexOfDirCode(dirCodes, dirCount, drivers[i]);
+                if (row == -1) continue;
+
+                int col = tripDates[i].Month - 1;
+                grid[row, col] += 1;
+            }
+
+            return grid;
+        }
+
+        static void PrintGrid(string[] dirNames, int dirCount, double[,] grid)
+        {
+            Console.Write($"{"Водій",-20}");
+            for (int c = 0; c < grid.GetLength(1); c++)
+                Console.Write($"|{(c < 12 ? (c + 1).ToString() : "Разом"),7}");
+            Console.WriteLine();
+
+            for (int r = 0; r < grid.GetLength(0); r++)
+            {
+                Console.Write($"{(r < dirCount ? dirNames[r] : "Разом"),-20}");
+                for (int c = 0; c < grid.GetLength(1); c++)
+                    Console.Write($"|{grid[r, c].ToString("0.#"),7}");
+                Console.WriteLine();
+            }
+        }
+
+        static void ShowPivot(int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, DateTime[] tripDates, double[] distances, int count)
+        {
+            if (dirCount == 0) { Console.WriteLine("Довідник водіїв порожній."); return; }
+            if (count == 0) { Console.WriteLine("Поїздок поки немає."); return; }
+
+            double[,] grid = BuildGrid(drivers, dirCodes, dirCount, tripDates, distances, count);
+            PrintGrid(dirNames, dirCount, grid);
         }
         static int ReadInt(string prompt, int min, int max)
             {
