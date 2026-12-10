@@ -16,7 +16,7 @@ namespace Taxi_service
             Console.OutputEncoding = System.Text.Encoding.UTF8;
 
             int[] ids = new int[Capacity];
-            string[] drivers = new string[Capacity];
+            int[] drivers = new int[Capacity];
             DateTime[] tripDates = new DateTime[Capacity];
             string[] pickupAddresses = new string[Capacity];
             string[] destinations = new string[Capacity];
@@ -27,14 +27,17 @@ namespace Taxi_service
             int nextId = 1;
             int[] dirCodes = new int[DirCapacity];
             string[] dirNames = new string[DirCapacity];
-            bool[] dirActive = new bool[DirCapacity];   
+            bool[] dirActive = new bool[DirCapacity];
+            int dirCount = 0;
+            int dirNextCode = 1;
+
             double newValue = 0;
             int removeNumber = 0;
 
             while (true)
             {
                 ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 14);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 15);
 
                 if (choice == 0)
                 {
@@ -45,19 +48,19 @@ namespace Taxi_service
                 switch (choice)
                 {
                     case 1:
-                        AddTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
+                        AddTrip(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
                         break;
                     case 2:
-                        PrintAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        PrintAll(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 3:
-                        FindMenu(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        FindMenu(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 4:
-                        EditById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        EditById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 5:
-                        DeleteById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
+                        DeleteById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
                         break;
                     case 6:
                         CostCalculator();
@@ -83,11 +86,14 @@ namespace Taxi_service
                         ShowValueVsReference();
                         break;
                     case 13:
-                        Seed(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
+                        Seed(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
                         Console.WriteLine("Сховище заповнено тестовими записами.");
                         break;
                     case 14:
-                        ShowSummary(ids, drivers, distances, ratesPerKm, count);
+                        ShowSummary(ids, drivers, dirCodes, dirNames, dirCount, distances, ratesPerKm, count);
+                        break;
+                    case 15:
+                        DirectoryMenu(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
                         break;
                 }
             }
@@ -95,23 +101,23 @@ namespace Taxi_service
 
             Pause();
         }
-    
 
-            static void Seed(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
-            {
-                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+
+        static void Seed(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        {
+                Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                     "Кополовець М.", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
-                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                     "Салига В.", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "ТРЦ Токіо", 15.0, StandardRate, true);
-                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                     "Малюк Н.", new DateTime(2026, 11, 12, 16, 05, 0), "вул. Корятовича 82", "Площа Шандора Петефі", 5.2, StandardRate, false);
-                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                     "Огар С.", new DateTime(2026, 11, 12, 17, 20, 0), "вул. Лісова, 18", "Автостанція", 11.4, StandardRate, true);
-                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                     "Нестеренко Й.", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
-                Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Пазяк В.", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);
-            }
+                Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
+                    "Пазяк В.", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);  
+        }
 
             static void ShowMenu(int count)
             {
@@ -129,6 +135,7 @@ namespace Taxi_service
                 Console.WriteLine("12: значимий і посилальний тип");
                 Console.WriteLine("13: заповнити тестовими поїздками");
                 Console.WriteLine("14: підсумки по поїздках");
+                Console.WriteLine("15: довідник водіїв");
                 Console.WriteLine("0: вихід");
             }
 
@@ -203,7 +210,6 @@ namespace Taxi_service
 
                 Console.WriteLine($"Позицій у довіднику: {dirCount} зі {DirCapacity}.");
             }
-
         static int IndexOfDirCode(int[] dirCodes, int dirCount, int code)
         {
             for (int i = 0; i < dirCount; i++)
@@ -232,7 +238,6 @@ namespace Taxi_service
             else if (mode == 2) PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
             else DisableDirectoryItem(dirCodes, dirNames, dirActive, dirCount, dirNextCode);
         }
-
         static string DriverName(int[] dirCodes, string[] dirNames, int dirCount, int code)
         {
             int index = IndexOfDirCode(dirCodes, dirCount, code);
@@ -450,13 +455,14 @@ namespace Taxi_service
                 return -1;
             }
 
-            static bool Store(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string driver, DateTime date, string pickup, string destination, double distance, decimal rate, bool cash)
-            {
+        static bool Store(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string driver, DateTime date, string pickup, string destination, double distance, decimal rate, bool cash)
+        {
                 if (count >= Capacity) return false;
 
-                ids[count] = nextId;
-                drivers[count] = driver;
-                tripDates[count] = date;
+            int driverCode = GetOrAddDriver(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, driver);
+
+            if (driverCode == -1) return false;
+            tripDates[count] = date;
                 pickupAddresses[count] = pickup;
                 destinations[count] = destination;
                 distances[count] = distance;
@@ -468,7 +474,7 @@ namespace Taxi_service
                 return true;
             }
 
-            static void AddTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+            static void AddTrip(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
             {
                 if (count >= Capacity)
                 {
@@ -476,8 +482,13 @@ namespace Taxi_service
                     return;
                 }
 
-                string driver = ReadText("Водій: ");
-                DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
+            int driverCode = ChooseDriver(dirCodes, dirNames, dirActive, dirCount, false);
+            if (driverCode == -1)
+            {
+                Console.WriteLine("Немає активних водіїв. Додайте водія.");
+                return;
+            }
+            DateTime date = ReadDate("Дата й час (дд.мм.рррр гг:хх): ");
                 string pickup = ReadText("Адреса подачі: ");
                 string destination = ReadText("Адреса призначення: ");
                 double distance = ReadDouble("Відстань, км: ", 0.1, 1000);
@@ -486,9 +497,8 @@ namespace Taxi_service
                 bool cash = payChoice == 1;
 
                 int assignedId = nextId;
-                if (Store(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    driver, date, pickup, destination, distance, rate, cash))
-                {
+            if (Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId))
+            {
                     Console.WriteLine($"Поїздку додано. Присвоєно номер №{assignedId}.");
                 }
                 else
@@ -497,7 +507,12 @@ namespace Taxi_service
                 }
             }
 
-            static void PrintAll(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        private static bool Store(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        {
+            throw new NotImplementedException();
+        }
+
+        static void PrintAll(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 if (count == 0)
                 {
@@ -509,7 +524,7 @@ namespace Taxi_service
 
                 for (int i = 0; i < count; i++)
                 {
-                    PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                    PrintRow(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
                 }
 
                 Console.WriteLine(new string('-', 125));
@@ -517,7 +532,7 @@ namespace Taxi_service
                 Console.WriteLine($"Усього поїздок: {count}, загальний виторг: {total:F2} грн.");
                 PrintCounter(count);
 
-                PrintDriverRevenue(drivers, distances, ratesPerKm, count);
+                PrintDriverRevenue(drivers, dirCodes, dirNames, dirCount, distances, ratesPerKm, count);
             }
             static void PrintTableHeader()
             {
@@ -527,12 +542,12 @@ namespace Taxi_service
                 Console.WriteLine(new string('-', 125));
             }
 
-            static void PrintRow(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
+            static void PrintRow(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
             {
                 string pay = isCash[index] ? "готівка" : "картка";
                 decimal cost = CalcCost(distances[index], ratesPerKm[index]);
 
-                Console.WriteLine($"{ids[index],3} | {drivers[index],-12} | {tripDates[index]:dd.MM.yyyy HH:mm} | " +
+                Console.WriteLine($"{ids[index],3} | {DriverName(dirCodes, dirNames, dirCount, drivers[index]),-12} | {tripDates[index]:dd.MM.yyyy HH:mm} | " +
                                   $"{pickupAddresses[index],-20} | {destinations[index],-20} | " +
                                   $"{distances[index],7:F1} | {ratesPerKm[index],7:F2} | {pay,-7} | {cost,9:F2}");
             }
@@ -547,7 +562,7 @@ namespace Taxi_service
                 return total;
             }
 
-            static int CollectDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
+            static int CollectDriverRevenue(int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, double[] distances, decimal[] ratesPerKm, int count,
                                             string[] driverNames, decimal[] driverSums)
             {
                 int n = 0;
@@ -555,14 +570,15 @@ namespace Taxi_service
                 for (int i = 0; i < count; i++)
                 {
                     int k = -1;
+                    string name = DriverName(dirCodes, dirNames, dirCount, drivers[i]);
                     for (int j = 0; j < n; j++)
                     {
-                        if (driverNames[j] == drivers[i]) { k = j; break; }
+                        if (driverNames[j] == name) { k = j; break; }
                     }
                     if (k == -1)
                     {
                         k = n;
-                        driverNames[n] = drivers[i];
+                        driverNames[n] = name;
                         n++;
                     }
                     driverSums[k] += CalcCost(distances[i], ratesPerKm[i]);
@@ -571,11 +587,11 @@ namespace Taxi_service
                 return n;
             }
 
-            static void PrintDriverRevenue(string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
+            static void PrintDriverRevenue(int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, double[] distances, decimal[] ratesPerKm, int count)
             {
                 string[] names = new string[count];
                 decimal[] sums = new decimal[count];
-                int n = CollectDriverRevenue(drivers, distances, ratesPerKm, count, names, sums);
+                int n = CollectDriverRevenue(drivers, dirCodes, dirNames, dirCount, distances, ratesPerKm, count, names, sums);
 
                 Console.WriteLine("Виторг по водіях:");
                 for (int j = 0; j < n; j++)
@@ -584,7 +600,7 @@ namespace Taxi_service
                 }
             }
 
-        static bool CalcSummary(string[] drivers, double[] distances, decimal[] ratesPerKm, int count,
+        static bool CalcSummary(int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, double[] distances, decimal[] ratesPerKm, int count,
                         string[] driverNames, decimal[] driverSums,
                         out int tripCount, out int driverCount,
                         out double maxDistance, out int maxIndex,
@@ -628,9 +644,10 @@ namespace Taxi_service
                 }
 
                 int k = -1;
+
                 for (int j = 0; j < driverCount; j++)
                 {
-                    if (driverNames[j] == drivers[i])
+                    if (driverNames[j] == DriverName(dirCodes, dirNames, dirCount, drivers[i]))
                     {
                         k = j;
                         break;
@@ -640,7 +657,7 @@ namespace Taxi_service
                 if (k == -1)
                 {
                     k = driverCount;
-                    driverNames[k] = drivers[i];
+                    driverNames[k] = DriverName(dirCodes, dirNames, dirCount, drivers[i]);
                     driverCount++;
                 }
 
@@ -651,12 +668,12 @@ namespace Taxi_service
             return true;
         }
 
-        static void ShowSummary(int[] ids, string[] drivers, double[] distances, decimal[] ratesPerKm, int count)
+        static void ShowSummary(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, double[] distances, decimal[] ratesPerKm, int count)
         {
             string[] driverNames = new string[count];
             decimal[] driverSums = new decimal[count];
 
-            if (!CalcSummary(drivers, distances, ratesPerKm, count, driverNames, driverSums,
+            if (!CalcSummary(drivers, dirCodes, dirNames, dirCount, distances, ratesPerKm, count, driverNames, driverSums,
                              out int tripCount, out int driverCount,
                              out double maxDistance, out int maxIndex,
                              out double minDistance, out int minIndex,
@@ -678,7 +695,7 @@ namespace Taxi_service
             }
         }
 
-            static void FindById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            static void FindById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 int id = ReadInt("Номер поїздки для пошуку: ", 1, MaxId);
 
@@ -690,15 +707,15 @@ namespace Taxi_service
                 }
 
                 Console.WriteLine($"Знайдено в позиції {index}:");
-                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+                PrintTrip(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
             }
 
-            static void PrintTrip(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
+            static void PrintTrip(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
             {
                 decimal cost = CalcCost(distances[index], ratesPerKm[index]);
 
                 Console.WriteLine($"  номер:      {ids[index]}");
-                Console.WriteLine($"  водій:      {drivers[index]}");
+                Console.WriteLine($"  водій:      {DriverName(dirCodes, dirNames, dirCount, drivers[index])}");
                 Console.WriteLine($"  дата й час: {tripDates[index]:dd.MM.yyyy HH:mm}");
                 Console.WriteLine($"  звідки:     {pickupAddresses[index]}");
                 Console.WriteLine($"  куди:       {destinations[index]}");
@@ -707,7 +724,7 @@ namespace Taxi_service
                 Console.WriteLine($"  оплата:     {(isCash[index] ? "готівка" : "картка")}");
                 Console.WriteLine($"  вартість:   {cost:F2} грн");
             }
-            static void FindByDriver(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            static void FindByDriver(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 if (count == 0)
                 {
@@ -720,14 +737,14 @@ namespace Taxi_service
 
                 for (int i = 0; i < count; i++)
                 {
-                    if (drivers[i].ToLower().Contains(query))
+                    if (DriverName(dirCodes, dirNames, dirCount, drivers[i]).ToLower().Contains(query))
                     {
                         if (found == 0)
                         {
                             PrintTableHeader();
                         }
 
-                        PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                        PrintRow(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
                         found++;
                     }
                 }
@@ -743,7 +760,7 @@ namespace Taxi_service
                 }
             }
 
-            static void FindByDistanceRange(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            static void FindByDistanceRange(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 if (count == 0)
                 {
@@ -771,7 +788,7 @@ namespace Taxi_service
                             PrintTableHeader();
                         }
 
-                        PrintRow(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                        PrintRow(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
                         found++;
                     }
                 }
@@ -787,7 +804,7 @@ namespace Taxi_service
                 }
             }
 
-            static void FindMenu(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            static void FindMenu(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 Console.WriteLine("Пошук поїздок:");
                 Console.WriteLine("  1 — за номером");
@@ -798,18 +815,18 @@ namespace Taxi_service
                 switch (mode)
                 {
                     case 1:
-                        FindById(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        FindById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 2:
-                        FindByDriver(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        FindByDriver(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 3:
-                        FindByDistanceRange(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        FindByDistanceRange(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                 }
             }
 
-            static void EditById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+            static void EditById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 int id = ReadInt("Номер поїздки для зміни: ", 1, MaxId);
 
@@ -821,10 +838,11 @@ namespace Taxi_service
                 }
 
                 Console.WriteLine("Поточний запис:");
-                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+                PrintTrip(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
                 Console.WriteLine("Порожній Enter залишає значення без змін. Номер не змінюється.");
 
-                drivers[index] = ReadTextOrKeep($"Водій [{drivers[index]}]: ", drivers[index]);
+                int newCode = ChooseDriver(dirCodes, dirNames, dirActive, dirCount, true);
+                if (newCode != -1) drivers[index] = newCode;
                 tripDates[index] = ReadDateOrKeep($"Дата й час [{tripDates[index]:dd.MM.yyyy HH:mm}]: ", tripDates[index]);
                 pickupAddresses[index] = ReadTextOrKeep($"Адреса подачі [{pickupAddresses[index]}]: ", pickupAddresses[index]);
                 destinations[index] = ReadTextOrKeep($"Адреса призначення [{destinations[index]}]: ", destinations[index]);
@@ -833,10 +851,10 @@ namespace Taxi_service
                 isCash[index] = ReadCashOrKeep($"Оплата [{(isCash[index] ? "готівка" : "картка")}] (1 — готівка, 2 — картка): ", isCash[index]);
 
                 Console.WriteLine($"Запис №{ids[index]} змінено:");
-                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+                PrintTrip(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
             }
 
-            static void DeleteById(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
+            static void DeleteById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
             {
                 int id = ReadInt("Номер поїздки для видалення: ", 1, MaxId);
 
@@ -847,10 +865,10 @@ namespace Taxi_service
                     return;
                 }
 
-                Console.WriteLine($"Видалено поїздку №{ids[index]} ({drivers[index]}, " +
+                Console.WriteLine($"Видалено поїздку №{ids[index]} ({DriverName(dirCodes, dirNames, dirCount, drivers[index])}, " +
                                   $"{pickupAddresses[index]} — {destinations[index]}).");
                 Console.WriteLine("Поїздка, яку буде видалено:");
-                PrintTrip(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
+                PrintTrip(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
 
                 string answer = ReadText("Видалити цю поїздку? (т/н): ").ToLower();
                 
@@ -860,11 +878,11 @@ namespace Taxi_service
                          return;
                    }
 
-            RemoveTripAt(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, index);
+            RemoveTripAt(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, index);
                 PrintCounter(count);
             }
 
-            static void RemoveTripAt(int[] ids, string[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, int index)
+            static void RemoveTripAt(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, int index)
             {
                 for (int i = index; i < count - 1; i++)
                 {
@@ -881,7 +899,7 @@ namespace Taxi_service
                 count--;
 
                 ids[count] = 0;
-                drivers[count] = "";
+                drivers[count] = 0;
                 tripDates[count] = default;
                 pickupAddresses[count] = "";
                 destinations[count] = "";
@@ -945,7 +963,7 @@ namespace Taxi_service
                 Console.WriteLine("Окремий масив double — відстані для статистики: він оголошений у Main і передається в методи параметрами.");
                 Console.WriteLine("Поля поїздки:");
                 Console.WriteLine("  номер поїздки       — int");
-                Console.WriteLine("  водій               — string");
+                Console.WriteLine("  водій               — int");
                 Console.WriteLine("  дата й час          — DateTime");
                 Console.WriteLine("  адреса подачі       — string");
                 Console.WriteLine("  адреса призначення  — string");
