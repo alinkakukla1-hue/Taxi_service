@@ -27,7 +27,7 @@ namespace Taxi_service
             int nextId = 1;
             int[] dirCodes = new int[DirCapacity];
             string[] dirNames = new string[DirCapacity];
-            bool[] dirActive = new bool[DirCapacity];
+            bool[] dirActive = new bool[DirCapacity];   
             double newValue = 0;
             int removeNumber = 0;
 
@@ -203,15 +203,16 @@ namespace Taxi_service
 
                 Console.WriteLine($"Позицій у довіднику: {dirCount} зі {DirCapacity}.");
             }
-            static int IndexOfDirCode(int[] dirCodes, int dirCount, int code)
-             {
-                 for (int i = 0; i < dirCount; i++)
-                if (dirCodes[i] == code) return i;
-                return -1;
-              }
 
-            static void DisableDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, int dirNextCode)
-           {
+        static int IndexOfDirCode(int[] dirCodes, int dirCount, int code)
+        {
+            for (int i = 0; i < dirCount; i++)
+                if (dirCodes[i] == code) return i;
+            return -1;
+        }
+
+        static void DisableDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, int dirNextCode)
+        {
             PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
             if (dirCount == 0) return;
 
@@ -223,16 +224,54 @@ namespace Taxi_service
             Console.WriteLine($"Водія {dirNames[index]} вимкнено.");
         }
 
-            static void DirectoryMenu(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
+        static void DirectoryMenu(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
         {
             int mode = ReadInt("1 — додати, 2 — переглянути, 3 — вимкнути: ", 1, 3);
 
             if (mode == 1) AddDirectoryItem(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
             else if (mode == 2) PrintDirectory(dirCodes, dirNames, dirActive, dirCount);
             else DisableDirectoryItem(dirCodes, dirNames, dirActive, dirCount, dirNextCode);
-            
         }
-            static int ReadInt(string prompt, int min, int max)
+
+        static string DriverName(int[] dirCodes, string[] dirNames, int dirCount, int code)
+        {
+            int index = IndexOfDirCode(dirCodes, dirCount, code);
+            return index == -1 ? "невідомо" : dirNames[index];
+        }
+
+        static int ChooseDriver(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, bool allowKeep)
+        {
+            int[] shown = new int[dirCount];
+            int n = 0;
+
+            for (int i = 0; i < dirCount; i++)
+            {
+                if (!dirActive[i]) continue;
+                shown[n] = dirCodes[i];
+                n++;
+                Console.WriteLine($"  {n}. {dirNames[i]}");
+            }
+
+            if (n == 0) return -1;
+
+            int number = ReadInt(allowKeep ? "Номер водія (0 — не міняти): " : "Номер водія: ", allowKeep ? 0 : 1, n);
+            return number == 0 ? -1 : shown[number - 1];
+        }
+
+        static int GetOrAddDriver(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, string name)
+        {
+            int index = IndexOfDirName(dirNames, dirCount, name);
+            if (index != -1) return dirCodes[index];
+            if (dirCount >= DirCapacity) return -1;
+
+            dirCodes[dirCount] = dirNextCode;
+            dirNames[dirCount] = name;
+            dirActive[dirCount] = true;
+            dirCount++;
+            dirNextCode++;
+            return dirCodes[dirCount - 1];
+        }
+        static int ReadInt(string prompt, int min, int max)
             {
                 while (true)
                 {
