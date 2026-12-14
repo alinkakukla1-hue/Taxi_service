@@ -160,7 +160,16 @@ namespace Taxi_service
             {
                 Console.WriteLine($"Зайнято комірок: {count} зі {Capacity}.");
             }
-            static int IndexOfDirName(string[] dirNames, int dirCount, string name)
+
+        static string Fit(string text, int width)
+        {
+            if (text.Length > width)
+            {
+                return text.Substring(0, width - 3) + "...";
+            }
+            return text.PadRight(width);
+        }
+        static int IndexOfDirName(string[] dirNames, int dirCount, string name)
             {
                 for (int i = 0; i < dirCount; i++)
                 {
@@ -361,7 +370,7 @@ namespace Taxi_service
 
             for (int r = 0; r < grid.GetLength(0); r++)
             {
-                Console.Write($"{(r < dirCount ? dirNames[r] : "Разом"),-20}");
+                Console.Write($"{Fit(r < dirCount ? dirNames[r] : "Разом", 20)}");
                 for (int c = 0; c < grid.GetLength(1); c++)
                     Console.Write($"|{grid[r, c].ToString("0.#"),7}");
                 Console.WriteLine();
@@ -646,7 +655,7 @@ namespace Taxi_service
                     PrintRow(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
                 }
 
-                Console.WriteLine(new string('-', 125));
+                Console.WriteLine(new string('-', 126));
                 decimal total = TotalRevenue(distances, ratesPerKm, count);
                 Console.WriteLine($"Усього поїздок: {count}, загальний виторг: {total:F2} грн.");
                 PrintCounter(count);
@@ -657,19 +666,19 @@ namespace Taxi_service
             {
                 Console.WriteLine();
                 Console.WriteLine($"{"№",3} | {"Водій",-12} | {"Дата й час",-16} | {"Звідки",-20} | " +
-                                  $"{"Куди",-20} | {"Км",7} | {"Тариф",7} | {"Оплата",-7} | {"Вартість",9}");
-                Console.WriteLine(new string('-', 125));
-            }
+                            $"{"Куди",-20} | {"Км",7} | {"Тариф",7} | {"Оплата",-7} | {"Вартість",10}");
+            Console.WriteLine(new string('-', 126));
+        }
 
             static void PrintRow(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int index)
             {
                 string pay = isCash[index] ? "готівка" : "картка";
                 decimal cost = CalcCost(distances[index], ratesPerKm[index]);
 
-                Console.WriteLine($"{ids[index],3} | {DriverName(dirCodes, dirNames, dirCount, drivers[index]),-12} | {tripDates[index]:dd.MM.yyyy HH:mm} | " +
-                                  $"{pickupAddresses[index],-20} | {destinations[index],-20} | " +
-                                  $"{distances[index],7:F1} | {ratesPerKm[index],7:F2} | {pay,-7} | {cost,9:F2}");
-            }
+            Console.WriteLine($"{ids[index],3} | {Fit(DriverName(dirCodes, dirNames, dirCount, drivers[index]), 12)} | {tripDates[index]:dd.MM.yyyy HH:mm} | " +
+              $"{Fit(pickupAddresses[index], 20)} | {Fit(destinations[index], 20)} | " +
+              $"{distances[index],7:F1} | {ratesPerKm[index],7:F2} | {pay,-7} | {cost,10:F2}");
+        }
 
             static decimal TotalRevenue(double[] distances, decimal[] ratesPerKm, int count)
             {
@@ -715,8 +724,8 @@ namespace Taxi_service
                 Console.WriteLine("Виторг по водіях:");
                 for (int j = 0; j < n; j++)
                 {
-                    Console.WriteLine($"  {names[j],-12} {sums[j],10:F2} грн");
-                }
+                Console.WriteLine($"  {Fit(names[j], 12)} {sums[j],10:F2} грн");
+            }
             }
 
         static bool CalcSummary(int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, double[] distances, decimal[] ratesPerKm, int count,
@@ -810,7 +819,7 @@ namespace Taxi_service
             Console.WriteLine("Виторг по водіях:");
             for (int j = 0; j < driverCount; j++)
             {
-                Console.WriteLine($"  {driverNames[j],-12} {driverSums[j],10:F2} грн");
+                Console.WriteLine($"  {Fit(driverNames[j], 12)} {driverSums[j],10:F2} грн");
             }
         }
 
@@ -874,7 +883,7 @@ namespace Taxi_service
                 }
                 else
                 {
-                    Console.WriteLine(new string('-', 125));
+                    Console.WriteLine(new string('-', 126));
                     Console.WriteLine($"Знайдено записів: {found}.");
                 }
             }
@@ -918,7 +927,7 @@ namespace Taxi_service
                 }
                 else
                 {
-                    Console.WriteLine(new string('-', 125));
+                    Console.WriteLine(new string('-', 126));
                     Console.WriteLine($"Знайдено записів: {found}.");
                 }
             }
