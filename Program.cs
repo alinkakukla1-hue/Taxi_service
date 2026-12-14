@@ -109,17 +109,17 @@ namespace Taxi_service
         static void Seed(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
         {
                 Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Кополовець М.", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
+                    "Кополовець М", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
                 Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Салига В.", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "ТРЦ Токіо", 15.0, StandardRate, true);
+                    "Салига В", new DateTime(2026, 11, 12, 15, 10, 0), "пр. Перемоги, 25", "ТРЦ Токіо", 15.0, StandardRate, true);
                 Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Малюк Н.", new DateTime(2026, 11, 12, 16, 05, 0), "вул. Корятовича 82", "Площа Шандора Петефі", 5.2, StandardRate, false);
+                    "Малюк Н", new DateTime(2026, 11, 12, 16, 05, 0), "вул. Корятовича 82", "Площа Шандора Петефі", 5.2, StandardRate, false);
                 Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Огар С.", new DateTime(2026, 11, 12, 17, 20, 0), "вул. Лісова, 18", "Автостанція", 11.4, StandardRate, true);
+                    "Огар С", new DateTime(2026, 11, 12, 17, 20, 0), "вул. Лісова, 18", "Автостанція", 11.4, StandardRate, true);
                 Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Нестеренко Й.", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
+                    "Нестеренко Й", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
                 Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
-                    "Пазяк В.", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);  
+                    "Пазяк В", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);  
         }
 
             static void ShowMenu(int count)
@@ -169,7 +169,37 @@ namespace Taxi_service
                 return -1;
             }
 
-            static void AddDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
+             static bool IsValidName(string name)
+              {
+                 int letters = 0;
+                 foreach (char symbol in name)
+                 {
+                    if (char.IsLetter(symbol) && symbol != 'ʼ')
+                    {
+                         letters++;
+                    }
+                    else if (symbol != ' ' && symbol != '-' && symbol != '\'' && symbol != '’' && symbol != 'ʼ')
+                     {
+                        return false;
+                       }
+                 }
+                    return letters >= 2;
+             }
+
+        static string ReadName(string prompt)
+        {
+            while (true)
+            {
+                string name = ReadText(prompt);
+                if (IsValidName(name))
+                {
+                    return name;
+                }
+                Console.WriteLine("Лише літери, пробіли, дефіси й апострофи, щонайменше дві літери.");
+            }
+        }
+
+        static void AddDirectoryItem(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
             {
                 if (dirCount >= DirCapacity)
                 {
@@ -177,7 +207,7 @@ namespace Taxi_service
                     return;
                 }
 
-                string name = ReadText("Прізвище та ініціали водія: ");
+              string name = ReadName("Прізвище та ініціали водія (без крапок): ");
 
                 if (IndexOfDirName(dirNames, dirCount, name) != -1)
                 {
