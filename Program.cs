@@ -852,7 +852,58 @@ namespace Taxi_service
                 Console.WriteLine($"  оплата:     {(isCash[index] ? "готівка" : "картка")}");
                 Console.WriteLine($"  вартість:   {cost:F2} грн");
             }
-            static void FindByDriver(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+
+        static bool Matches(string value, string query, bool fromStart)
+        {
+            string text = Normalize(value).ToLower();
+            return fromStart ? text.StartsWith(query) : text.Contains(query);
+        }
+
+        static string MatchedFields(string driver, string pickup, string destination, string query, bool fromStart)
+        {
+            string fields = "";
+            if (Matches(driver, query, fromStart)) fields += "водій, ";
+            if (Matches(pickup, query, fromStart)) fields += "звідки, ";
+            if (Matches(destination, query, fromStart)) fields += "куди, ";
+            return fields.TrimEnd(',', ' ');
+        }
+
+        static void FindByText(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Поїздок поки немає.");
+                return;
+            }
+
+            string query = ReadText("Текст для пошуку: ").ToLower();
+            bool fromStart = ReadInt("Режим (1 — будь-де, 2 — з початку значення): ", 1, 2) == 2;
+            int found = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                string driver = DriverName(dirCodes, dirNames, dirCount, drivers[i]);
+                string fields = MatchedFields(driver, pickupAddresses[i], destinations[i], query, fromStart);
+
+                if (fields.Length == 0) continue;
+                if (found == 0) PrintTableHeader();
+
+                PrintRow(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, i);
+                Console.WriteLine($"    Збіг у полі: {fields}");
+                found++;
+            }
+
+            if (found == 0)
+            {
+                Console.WriteLine($"Нічого не знайдено за запитом \"{query}\".");
+            }
+            else
+            {
+                Console.WriteLine(new string('-', 126));
+                Console.WriteLine($"Знайдено записів: {found}.");
+            }
+        }
+        static void FindByDriver(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
             {
                 if (count == 0)
                 {
@@ -936,7 +987,7 @@ namespace Taxi_service
             {
                 Console.WriteLine("Пошук поїздок:");
                 Console.WriteLine("  1 — за номером");
-                Console.WriteLine("  2 — за частиною імені водія");
+                Console.WriteLine("  2 — за текстом (водій, адреси)");
                 Console.WriteLine("  3 — за діапазоном відстані");
                 int mode = ReadInt("Оберіть вид пошуку: ", 1, 3);
 
@@ -946,7 +997,7 @@ namespace Taxi_service
                         FindById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 2:
-                        FindByDriver(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        FindByText(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 3:
                         FindByDistanceRange(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
