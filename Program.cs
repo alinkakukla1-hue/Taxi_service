@@ -394,14 +394,24 @@ namespace Taxi_service
                 }
             }
 
+             static string Normalize(string text)
+             {
+            string result = text.Replace('\t', ' ').Trim();
+            while (result.Contains("  "))
+                 {
+                result = result.Replace("  ", " ");
+                  }
+            return result;
+             }
+
             static string ReadText(string prompt)
             {
                 while (true)
                 {
                     Console.Write(prompt);
-                    string text = (Console.ReadLine() ?? "").Trim();
+                    string text = Normalize(Console.ReadLine() ?? "");
 
-                    if (text.Length > 0)
+                if (text.Length > 0)
                     {
                         return text;
                     }
@@ -430,9 +440,9 @@ namespace Taxi_service
             static string ReadTextOrKeep(string prompt, string current)
             {
                 Console.Write(prompt);
-                string text = (Console.ReadLine() ?? "").Trim();
+                string text = Normalize (Console.ReadLine() ?? "");
 
-                return text.Length == 0 ? current : text;
+            return text.Length == 0 ? current : text;
             }
 
             static double ReadDoubleOrKeep(string prompt, double min, double max, double current)
