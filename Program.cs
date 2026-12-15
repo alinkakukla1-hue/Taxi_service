@@ -10,6 +10,9 @@ namespace Taxi_service
         const decimal StandardRate = 18m;
         const int MaxTableRows = 100;
         const int DirCapacity = 20;
+        const int UserCapacity = 50;
+        const string RoleAdmin = "адміністратор";
+        const string RoleUser = "користувач";
 
         static void Main(string[] args)
         {
@@ -31,9 +34,24 @@ namespace Taxi_service
             bool[] dirActive = new bool[DirCapacity];
             int dirCount = 0;
             int dirNextCode = 1;
-
+            int[] userIds = new int[UserCapacity];
+            string[] userLogins = new string[UserCapacity];
+            int[] userHashes = new int[UserCapacity];
+            string[] userNames = new string[UserCapacity];
+            string[] userRoles = new string[UserCapacity];
+            bool[] userActive = new bool[UserCapacity];
+            int userCount = 0;
+            int userNextId = 1;
             double newValue = 0;
             int removeNumber = 0;
+
+            CreateFirstAdmin(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
+            int current = Authorize(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
+            if (current == -1)
+            {
+                Goodbye();
+                return;
+            }
 
             while (true)
             {
@@ -1305,6 +1323,136 @@ namespace Taxi_service
             }
 
             Console.WriteLine($"Довжина (Length): {text.Length}, байтів у UTF-8: {System.Text.Encoding.UTF8.GetByteCount(text)}");
+        }
+        static int PasswordHash(string password)
+        {
+            int hash = 17;
+            foreach (char symbol in password)
+            {
+                hash = unchecked(hash * 31 + symbol);
+            }
+            return hash;
+        }
+
+        static string ReadPassword(string prompt)
+        {
+            Console.Write(prompt);
+            string password = "";
+
+            while (true)
+            {
+                ConsoleKeyInfo key = Console.ReadKey(true);
+
+                if (key.Key == ConsoleKey.Enter) break;
+
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (password.Length > 0) password = password.Substring(0, password.Length - 1);
+                }
+                else if (!char.IsControl(key.KeyChar))
+                {
+                    password += key.KeyChar;
+                }
+            }
+
+            Console.WriteLine();
+            return password;
+        }
+
+        static int IndexOfLogin(string[] userLogins, int userCount, string login)
+        {
+            for (int i = 0; i < userCount; i++)
+            {
+                if (userLogins[i].ToLower() == login.ToLower()) return i;
+            }
+            return -1;
+        }
+
+        static void AddUser(int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId, string login, string password, string name, string role)
+        {
+            userIds[userCount] = userNextId;
+            userLogins[userCount] = login;
+            userHashes[userCount] = PasswordHash(password);
+            userNames[userCount] = name;
+            userRoles[userCount] = role;
+            userActive[userCount] = true;
+            userCount++;
+            userNextId++;
+        }
+
+        static void CreateFirstAdmin(int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId)
+        {
+            if (userCount > 0) return;
+
+            AddUser(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId,
+                "admin", "admin123", "Адміністратор", RoleAdmin);
+            Console.WriteLine("Створено першого адміністратора: логін admin, пароль admin123.");
+        }
+
+        static void Register(int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId)
+        {
+            if (userCount >= UserCapacity)
+            {
+                Console.WriteLine("Сховище користувачів заповнене.");
+                return;
+            }
+
+            string login = ReadText("Логін: ");
+            if (IndexOfLogin(userLogins, userCount, login) != -1)
+            {
+                Console.WriteLine("Такий логін уже зайнятий.");
+                return;
+            }
+
+            string password = ReadPassword("Пароль: ");
+            if (password.Length < 4)
+            {
+                Console.WriteLine("Пароль має містити щонайменше 4 символи.");
+                return;
+            }
+
+            string name = ReadName("Прізвище та ім'я: ");
+            AddUser(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId,
+                login, password, name, RoleUser);
+            Console.WriteLine("Реєстрацію завершено.");
+        }
+
+        static int Login(string[] userLogins, int[] userHashes, bool[] userActive, int userCount)
+        {
+            string login = ReadText("Логін: ");
+            string password = ReadPassword("Пароль: ");
+            int index = IndexOfLogin(userLogins, userCount, login);
+
+            if (index == -1 || !userActive[index] || userHashes[index] != PasswordHash(password))
+            {
+                Console.WriteLine("Неправильний логін або пароль.");
+                return -1;
+            }
+
+            return index;
+        }
+
+        static int Authorize(int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId)
+        {
+            while (true)
+            {
+                int choice = ReadInt("1 — увійти, 2 — зареєструватися, 0 — вихід: ", 0, 2);
+
+                if (choice == 0) return -1;
+
+                if (choice == 2)
+                {
+                    Register(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
+                    continue;
+                }
+
+                int index = Login(userLogins, userHashes, userActive, userCount);
+                if (index != -1)
+                {
+                    Console.WriteLine($"Вітаємо, {userNames[index]} ({userRoles[index]}).");
+                    return index;
+                }
+            }
         }
     }
 }
