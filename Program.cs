@@ -13,6 +13,7 @@ namespace Taxi_service
         const int UserCapacity = 50;
         const string RoleAdmin = "адміністратор";
         const string RoleUser = "користувач";
+        private static object role;
 
         static void Main(string[] args)
         {
@@ -53,10 +54,11 @@ namespace Taxi_service
                 return;
             }
 
+            string role = userRoles[current];
             while (true)
             {
-                ShowMenu(count);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 17);
+                ShowMenu(count, role);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 18);
 
                 if (choice == 0)
                 {
@@ -67,7 +69,7 @@ namespace Taxi_service
                 switch (choice)
                 {
                     case 1:
-                        AddTrip(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
+                        AddTrip(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, role);
                         break;
                     case 2:
                         PrintAll(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
@@ -76,10 +78,10 @@ namespace Taxi_service
                         FindMenu(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
                         break;
                     case 4:
-                        EditById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+                        EditById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count, role);
                         break;
                     case 5:
-                        DeleteById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count);
+                        DeleteById(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, role);
                         break;
                     case 6:
                         ShowPivot(drivers, dirCodes, dirNames, dirCount, tripDates, distances, count);
@@ -92,33 +94,27 @@ namespace Taxi_service
                         break;
                     case 9:
                         newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
-                        AddValue(distances, ref count, newValue, Capacity);
+                        AddValue(distances, ref count, newValue, Capacity, role);
                         break;
                     case 10:
                         removeNumber = ReadInt("Введіть номер елемента для видалення: ", 1, Capacity);
-                        RemoveAt(distances, ref count, removeNumber - 1);
-                        break;
-                    case 11:
-                        ShowStatistics(distances, count);
-                        break;
-                    case 12:
-                        ShowValueVsReference();
-                        break;
-                    case 13:
-                        Seed(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId);
-                        Console.WriteLine("Сховище заповнено тестовими записами.");
+                        RemoveAt(distances, ref count, removeNumber - 1, role);
+                        Seed(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, role);
                         break;
                     case 14:
                         ShowSummary(ids, drivers, dirCodes, dirNames, dirCount, distances, ratesPerKm, count);
                         break;
                     case 15:
-                        DirectoryMenu(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
+                        DirectoryMenu(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, role);
                         break;
                     case 16:
                         CostCalculator();
                         break;
                     case 17:
                         ShowCodes();
+                        break;
+                    case 18:
+                        ChangePassword(userHashes, current);
                         break;
                 }
             }
@@ -128,8 +124,9 @@ namespace Taxi_service
         }
 
 
-        static void Seed(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        static void Seed(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string role)
         {
+            if (!RequireAdmin(role)) return;
             Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                 "Кополовець М", new DateTime(2026, 11, 12, 14, 30, 0), "вул. Українська 19", "Вокзал", 8.5, StandardRate, false);
             Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
@@ -142,28 +139,31 @@ namespace Taxi_service
                 "Нестеренко Й", new DateTime(2026, 11, 12, 18, 45, 0), "Незалежна 13", "Суд", 6.8, StandardRate, false);
             Store(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId,
                 "Пазяк В", new DateTime(2026, 11, 12, 19, 15, 0), "вул. Університетська 10", "Лікарня", 9.0, StandardRate, true);
+            Console.WriteLine("Сховище заповнено тестовими записами.");
         }
 
-        static void ShowMenu(int count)
+        static void ShowMenu(int count, string role)
         {
+            bool admin = role == RoleAdmin;
             Console.WriteLine("=== Служба таксі ===");
-            Console.WriteLine("1: додати поїздку");
+            if (admin) Console.WriteLine("1: додати поїздку");
             Console.WriteLine("2: показати всі поїздки");
             Console.WriteLine("3: знайти поїздки за умовою");
-            Console.WriteLine("4: змінити поїздку за номером");
-            Console.WriteLine("5: видалити поїздку за номером");
+            if (admin) Console.WriteLine("4: змінити поїздку за номером");
+            if (admin) Console.WriteLine("5: видалити поїздку за номером");
             Console.WriteLine("6: зведена таблиця");
             Console.WriteLine("7: таблиця вартості за відстанню");
             Console.WriteLine("8: про програму");
-            Console.WriteLine("9: додати відстань до списку");
-            Console.WriteLine("10: видалити відстань за номером");
+            if (admin) Console.WriteLine("9: додати відстань до списку");
+            if (admin) Console.WriteLine("10: видалити відстань за номером");
             Console.WriteLine("11: показати статистику відстаней");
             Console.WriteLine("12: значимий і посилальний тип");
-            Console.WriteLine("13: заповнити тестовими поїздками");
+            if (admin) Console.WriteLine("13: заповнити тестовими поїздками");
             Console.WriteLine("14: підсумки по поїздках");
-            Console.WriteLine("15: довідник водіїв");
+            if (admin) Console.WriteLine("15: довідник водіїв");
             Console.WriteLine("16: порахувати вартість поїздки");
             Console.WriteLine("17: коди символів і байти UTF-8");
+            Console.WriteLine("18: змінити пароль");
             Console.WriteLine("0: вихід");
         }
 
@@ -297,7 +297,7 @@ namespace Taxi_service
             Console.WriteLine($"Водія {dirNames[index]} вимкнено.");
         }
 
-        static void DirectoryMenu(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
+        static void DirectoryMenu(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, string role)
         {
             int mode = ReadInt("1 — додати, 2 — переглянути, 3 — вимкнути: ", 1, 3);
 
@@ -623,7 +623,7 @@ namespace Taxi_service
             return true;
         }
 
-        static void AddTrip(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId)
+        static void AddTrip(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string role)
         {
             if (count >= Capacity)
             {
@@ -1028,7 +1028,7 @@ namespace Taxi_service
             }
         }
 
-        static void EditById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        static void EditById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count, string role)
         {
             int id = ReadInt("Номер поїздки для зміни: ", 1, MaxId);
 
@@ -1056,7 +1056,7 @@ namespace Taxi_service
             PrintTrip(ids, drivers, dirCodes, dirNames, dirActive, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, index);
         }
 
-        static void DeleteById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count)
+        static void DeleteById(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, string role)
         {
             int id = ReadInt("Номер поїздки для видалення: ", 1, MaxId);
 
@@ -1174,7 +1174,7 @@ namespace Taxi_service
             Console.WriteLine("  спосіб оплати       — bool (true — готівка, false — картка)");
         }
 
-        static void AddValue(double[] values, ref int count, double newValue, int capacity)
+        static void AddValue(double[] values, ref int count, double newValue, int capacity, string role)
         {
             if (count == capacity)
             {
@@ -1261,7 +1261,7 @@ namespace Taxi_service
             }
         }
 
-        static void RemoveAt(double[] values, ref int count, int index)
+        static void RemoveAt(double[] values, ref int count, int index, string role)
         {
             if (index < 0 || index >= count)
             {
@@ -1453,6 +1453,38 @@ namespace Taxi_service
                     return index;
                 }
             }
+        }
+        static bool RequireAdmin(string role)
+        {
+            if (role == RoleAdmin) return true;
+
+            Console.WriteLine("Ця дія доступна лише адміністратору.");
+            return false;
+        }
+
+        static void ChangePassword(int[] userHashes, int current)
+        {
+            if (PasswordHash(ReadPassword("Поточний пароль: ")) != userHashes[current])
+            {
+                Console.WriteLine("Неправильний пароль.");
+                return;
+            }
+
+            string first = ReadPassword("Новий пароль: ");
+            if (first.Length < 4)
+            {
+                Console.WriteLine("Пароль має містити щонайменше 4 символи.");
+                return;
+            }
+
+            if (first != ReadPassword("Повторіть новий пароль: "))
+            {
+                Console.WriteLine("Паролі не збігаються.");
+                return;
+            }
+
+            userHashes[current] = PasswordHash(first);
+            Console.WriteLine("Пароль змінено.");
         }
     }
 }
