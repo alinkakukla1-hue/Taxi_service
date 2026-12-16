@@ -16,7 +16,7 @@ namespace Taxi_service
         const int UserCapacity = 50;
         const string RoleAdmin = "адміністратор";
         const string RoleUser = "користувач";
-        private static object role;
+        static bool hasUnsavedChanges = false;
 
         static void Main(string[] args)
         {
@@ -58,6 +58,7 @@ namespace Taxi_service
 
             CreateFirstAdmin(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
             int current = Authorize(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
+            if (AskSave()) SaveAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count, dirCodes, dirNames, dirActive, dirCount, userIds, userLogins, userHashes, userNames, userRoles, userActive, userCount);
             if (current == -1)
             {
                 Goodbye();
@@ -72,6 +73,7 @@ namespace Taxi_service
 
                 if (choice == 0)
                 {
+                    if (AskSave()) SaveAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count, dirCodes, dirNames, dirActive, dirCount, userIds, userLogins, userHashes, userNames, userRoles, userActive, userCount);
                     Goodbye();
                     break;
                 }
@@ -280,6 +282,7 @@ namespace Taxi_service
 
             dirCount++;
             dirNextCode++;
+            hasUnsavedChanges = true;
         }
 
         static void PrintDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount)
@@ -319,6 +322,7 @@ namespace Taxi_service
             if (index == -1) { Console.WriteLine("Такого коду немає."); return; }
 
             dirActive[index] = false;
+            hasUnsavedChanges = true;
             Console.WriteLine($"Водія {dirNames[index]} вимкнено.");
         }
 
@@ -366,6 +370,7 @@ namespace Taxi_service
             dirActive[dirCount] = true;
             dirCount++;
             dirNextCode++;
+            hasUnsavedChanges = true;
             return dirCodes[dirCount - 1];
         }
         static double[,] BuildGrid(int[] drivers, int[] dirCodes, int dirCount, DateTime[] tripDates, double[] distances, int count, bool sumMode)
@@ -644,6 +649,7 @@ namespace Taxi_service
 
             count++;
             nextId++;
+            hasUnsavedChanges = true;
 
             return true;
         }
@@ -1075,6 +1081,7 @@ namespace Taxi_service
             destinations[index] = ReadTextOrKeep($"Адреса призначення [{destinations[index]}]: ", destinations[index]);
             distances[index] = ReadDoubleOrKeep($"Відстань, км [{distances[index]:F1}]: ", 0.1, 1000, distances[index]);
             ratesPerKm[index] = (decimal)ReadDoubleOrKeep($"Тариф за 1 км, грн [{ratesPerKm[index]:F2}]: ", 0.1, 1000, (double)ratesPerKm[index]);
+            hasUnsavedChanges = true;
             isCash[index] = ReadCashOrKeep($"Оплата [{(isCash[index] ? "готівка" : "картка")}] (1 — готівка, 2 — картка): ", isCash[index]);
 
             Console.WriteLine($"Запис №{ids[index]} змінено:");
@@ -1124,6 +1131,7 @@ namespace Taxi_service
             }
 
             count--;
+            hasUnsavedChanges = true;
 
             ids[count] = 0;
             drivers[count] = 0;
@@ -1402,6 +1410,7 @@ namespace Taxi_service
             userRoles[userCount] = role;
             userActive[userCount] = true;
             userCount++;
+            hasUnsavedChanges = true;
             userNextId++;
         }
 
@@ -1509,6 +1518,7 @@ namespace Taxi_service
             }
 
             userHashes[current] = PasswordHash(first);
+            hasUnsavedChanges = true;
             Console.WriteLine("Пароль змінено.");
         }
         static string PathTo(string name)
@@ -1563,6 +1573,7 @@ namespace Taxi_service
             bool directorySaved = SaveDirectory(dirCodes, dirNames, dirActive, dirCount);
             bool recordsSaved = SaveRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
             bool usersSaved = SaveUsers(userIds, userLogins, userHashes, userNames, userRoles, userActive, userCount);
+            if (directorySaved && recordsSaved && usersSaved) hasUnsavedChanges = false;
         }
         static string[] ReadFile(string name)
         {
@@ -1631,6 +1642,8 @@ namespace Taxi_service
             LoadDirectory(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
             LoadRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, dirCodes, dirCount);
             LoadUsers(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
+            if (File.Exists(PathTo("categories.txt")) && File.Exists(PathTo("records.txt")) && File.Exists(PathTo("users.txt")))
+                hasUnsavedChanges = false;
         }
         static bool SaveDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount)
         {
@@ -1709,6 +1722,10 @@ namespace Taxi_service
                 if (id >= userNextId) userNextId = id + 1;
             }
             Console.WriteLine($"Завантажено користувачів: {userCount}.");
+        }
+        static bool AskSave()
+        {
+            return hasUnsavedChanges && ReadInt("Є незбережені зміни. Зберегти? (1 — так, 2 — ні): ", 1, 2) == 1;
         }
     }
 }
