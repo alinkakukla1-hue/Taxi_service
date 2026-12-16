@@ -1560,14 +1560,16 @@ namespace Taxi_service
 
         static void SaveAll(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, int userCount)
         {
-            SaveRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+            bool directorySaved = SaveDirectory(dirCodes, dirNames, dirActive, dirCount);
+            bool recordsSaved = SaveRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+            bool usersSaved = SaveUsers(userIds, userLogins, userHashes, userNames, userRoles, userActive, userCount);
         }
         static string[] ReadFile(string name)
         {
             if (!File.Exists(PathTo(name)))
             {
                 Console.WriteLine($"Файл {name} ще не створено.");
-                return null;
+                return null!;
             }
 
             try
@@ -1577,12 +1579,12 @@ namespace Taxi_service
             catch (IOException e)
             {
                 Console.WriteLine($"Не вдалося прочитати {name}: {e.Message}");
-                return null;
+                return null!;
             }
             catch (UnauthorizedAccessException e)
             {
                 Console.WriteLine($"Немає доступу до {name}: {e.Message}");
-                return null;
+                return null!;
             }
         }
 
@@ -1602,6 +1604,8 @@ namespace Taxi_service
                 if (parts.Length != 8) continue;
                 if (!int.TryParse(parts[0], out int id)) continue;
                 if (!int.TryParse(parts[1], out int driver)) continue;
+                if (IndexOfDirCode(dirCodes, dirCount, driver) == -1) continue;
+                if (IndexOfDirCode(dirCodes, dirCount, driver) == -1) continue;
                 if (!DateTime.TryParseExact(parts[2], "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date)) continue;
                 if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double distance)) continue;
                 if (!decimal.TryParse(parts[6], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal rate)) continue;
@@ -1624,7 +1628,87 @@ namespace Taxi_service
 
         static void LoadAll(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId)
         {
+            LoadDirectory(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode);
             LoadRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, dirCodes, dirCount);
+            LoadUsers(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
+        }
+        static bool SaveDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount)
+        {
+            string[] lines = new string[dirCount];
+            for (int i = 0; i < dirCount; i++)
+            {
+                lines[i] = dirCodes[i] + ";" + Clean(dirNames[i]) + ";" + dirActive[i];
+            }
+            return WriteFile("categories.txt", lines);
+        }
+
+        static void LoadDirectory(int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode)
+        {
+            string[] lines = ReadFile("categories.txt");
+            if (lines == null) return;
+
+            dirCount = 0;
+            dirNextCode = 1;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (dirCount == DirCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 3) continue;
+                if (!int.TryParse(parts[0], out int code)) continue;
+                if (!bool.TryParse(parts[2], out bool active)) continue;
+
+                dirCodes[dirCount] = code;
+                dirNames[dirCount] = parts[1];
+                dirActive[dirCount] = active;
+                dirCount++;
+
+                if (code >= dirNextCode) dirNextCode = code + 1;
+            }
+            Console.WriteLine($"Завантажено водіїв: {dirCount}.");
+        }
+
+        static bool SaveUsers(int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, int userCount)
+        {
+            string[] lines = new string[userCount];
+            for (int i = 0; i < userCount; i++)
+            {
+                lines[i] = userIds[i] + ";" + Clean(userLogins[i]) + ";" + userHashes[i] + ";"
+                    + Clean(userNames[i]) + ";" + userRoles[i] + ";" + userActive[i];
+            }
+            return WriteFile("users.txt", lines);
+        }
+
+        static void LoadUsers(int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId)
+        {
+            string[] lines = ReadFile("users.txt");
+            if (lines == null) return;
+
+            userCount = 0;
+            userNextId = 1;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (userCount == UserCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 6) continue;
+                if (!int.TryParse(parts[0], out int id)) continue;
+                if (!int.TryParse(parts[2], out int hash)) continue;
+                if (!bool.TryParse(parts[5], out bool active)) continue;
+
+                userIds[userCount] = id;
+                userLogins[userCount] = parts[1];
+                userHashes[userCount] = hash;
+                userNames[userCount] = parts[3];
+                userRoles[userCount] = parts[4];
+                userActive[userCount] = active;
+                userCount++;
+
+                if (id >= userNextId) userNextId = id + 1;
+            }
+            Console.WriteLine($"Завантажено користувачів: {userCount}.");
         }
     }
 }
