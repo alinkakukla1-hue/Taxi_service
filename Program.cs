@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Security.Principal;
 
 namespace Taxi_service
 {
@@ -44,6 +45,8 @@ namespace Taxi_service
             int userCount = 0;
             int userNextId = 1;
             double newValue = 0;
+            double[] statDistances = new double[Capacity];
+            int statCount = 0;
             int removeNumber = 0;
 
             CreateFirstAdmin(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
@@ -58,7 +61,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count, role);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 18);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 20);
 
                 if (choice == 0)
                 {
@@ -94,11 +97,19 @@ namespace Taxi_service
                         break;
                     case 9:
                         newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
-                        AddValue(distances, ref count, newValue, Capacity, role);
+                        AddValue(statDistances, ref statCount, newValue, Capacity, role);
                         break;
                     case 10:
                         removeNumber = ReadInt("Введіть номер елемента для видалення: ", 1, Capacity);
-                        RemoveAt(distances, ref count, removeNumber - 1, role);
+                        RemoveAt(statDistances, ref statCount, removeNumber - 1, role);
+                        break;
+                    case 11:
+                        ShowStatistics(statDistances, statCount);
+                        break;
+                    case 12:
+                        ShowValueVsReference();
+                        break;
+                    case 13:
                         Seed(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, role);
                         break;
                     case 14:
@@ -115,6 +126,12 @@ namespace Taxi_service
                         break;
                     case 18:
                         ChangePassword(userHashes, current);
+                        break;
+                    case 19:
+                        RunTabulation();
+                        break;
+                    case 20:
+                        ShowAbout();
                         break;
                 }
             }
@@ -164,6 +181,8 @@ namespace Taxi_service
             Console.WriteLine("16: порахувати вартість поїздки");
             Console.WriteLine("17: коди символів і байти UTF-8");
             Console.WriteLine("18: змінити пароль");
+            Console.WriteLine("19: таблиця вартості за відстанню");
+            Console.WriteLine("20: про програму");
             Console.WriteLine("0: вихід");
         }
 
