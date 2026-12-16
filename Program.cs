@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Globalization;
+using System.IO;
 using System.Security.Principal;
+using System.Text;
 
 namespace Taxi_service
 {
@@ -49,6 +51,10 @@ namespace Taxi_service
             int statCount = 0;
             int removeNumber = 0;
 
+            Console.WriteLine($"Файл записів: {PathTo("records.txt")}");
+            Console.WriteLine($"Файл довідника: {PathTo("categories.txt")}");
+            Console.WriteLine($"Файл користувачів: {PathTo("users.txt")}");
+
             CreateFirstAdmin(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
             int current = Authorize(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
             if (current == -1)
@@ -90,7 +96,7 @@ namespace Taxi_service
                         ShowPivot(drivers, dirCodes, dirNames, dirCount, tripDates, distances, count);
                         break;
                     case 7:
-                        RunTabulation();
+                        SaveAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count, dirCodes, dirNames, dirActive, dirCount, userIds, userLogins, userHashes, userNames, userRoles, userActive, userCount);
                         break;
                     case 8:
                         ShowAbout();
@@ -169,8 +175,7 @@ namespace Taxi_service
             if (admin) Console.WriteLine("4: змінити поїздку за номером");
             if (admin) Console.WriteLine("5: видалити поїздку за номером");
             Console.WriteLine("6: зведена таблиця");
-            Console.WriteLine("7: таблиця вартості за відстанню");
-            Console.WriteLine("8: про програму");
+            Console.WriteLine("7: зберегти у файл");
             if (admin) Console.WriteLine("9: додати відстань до списку");
             if (admin) Console.WriteLine("10: видалити відстань за номером");
             Console.WriteLine("11: показати статистику відстаней");
@@ -183,7 +188,6 @@ namespace Taxi_service
             Console.WriteLine("18: змінити пароль");
             Console.WriteLine("19: таблиця вартості за відстанню");
             Console.WriteLine("20: про програму");
-            Console.WriteLine("0: вихід");
         }
 
         static void Pause()
@@ -1504,6 +1508,57 @@ namespace Taxi_service
 
             userHashes[current] = PasswordHash(first);
             Console.WriteLine("Пароль змінено.");
+        }
+        static string PathTo(string name)
+        {
+            return Path.Combine(AppContext.BaseDirectory, name);
+        }
+
+        static string Clean(string text)
+        {
+            return text.Replace(';', ',');
+        }
+
+        static bool WriteFile(string name, string[] lines)
+        {
+            try
+            {
+                File.WriteAllLines(PathTo(name), lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено у {name}: {lines.Length}.");
+                return true;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти {name}: {e.Message}");
+                return false;
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                Console.WriteLine($"Немає доступу до {name}: {e.Message}");
+                return false;
+            }
+        }
+
+        static bool SaveRecords(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            string[] lines = new string[count];
+            for (int i = 0; i < count; i++)
+            {
+                lines[i] = ids[i] + ";"
+                    + drivers[i] + ";"
+                    + tripDates[i].ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture) + ";"
+                    + Clean(pickupAddresses[i]) + ";"
+                    + Clean(destinations[i]) + ";"
+                    + distances[i].ToString(CultureInfo.InvariantCulture) + ";"
+                    + ratesPerKm[i].ToString(CultureInfo.InvariantCulture) + ";"
+                    + isCash[i];
+            }
+            return WriteFile("records.txt", lines);
+        }
+
+        static void SaveAll(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, int userCount)
+        {
+            SaveRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
         }
     }
 }
