@@ -54,6 +54,7 @@ namespace Taxi_service
             Console.WriteLine($"Файл записів: {PathTo("records.txt")}");
             Console.WriteLine($"Файл довідника: {PathTo("categories.txt")}");
             Console.WriteLine($"Файл користувачів: {PathTo("users.txt")}");
+            LoadAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
 
             CreateFirstAdmin(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
             int current = Authorize(userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
@@ -99,7 +100,7 @@ namespace Taxi_service
                         SaveAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count, dirCodes, dirNames, dirActive, dirCount, userIds, userLogins, userHashes, userNames, userRoles, userActive, userCount);
                         break;
                     case 8:
-                        ShowAbout();
+                        LoadAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
                         break;
                     case 9:
                         newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
@@ -176,6 +177,7 @@ namespace Taxi_service
             if (admin) Console.WriteLine("5: видалити поїздку за номером");
             Console.WriteLine("6: зведена таблиця");
             Console.WriteLine("7: зберегти у файл");
+            Console.WriteLine("8: завантажити з файлу");
             if (admin) Console.WriteLine("9: додати відстань до списку");
             if (admin) Console.WriteLine("10: видалити відстань за номером");
             Console.WriteLine("11: показати статистику відстаней");
@@ -1559,6 +1561,70 @@ namespace Taxi_service
         static void SaveAll(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count, int[] dirCodes, string[] dirNames, bool[] dirActive, int dirCount, int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, int userCount)
         {
             SaveRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+        }
+        static string[] ReadFile(string name)
+        {
+            if (!File.Exists(PathTo(name)))
+            {
+                Console.WriteLine($"Файл {name} ще не створено.");
+                return null;
+            }
+
+            try
+            {
+                return File.ReadAllLines(PathTo(name), Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати {name}: {e.Message}");
+                return null;
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                Console.WriteLine($"Немає доступу до {name}: {e.Message}");
+                return null;
+            }
+        }
+
+        static void LoadRecords(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, int[] dirCodes, int dirCount)
+        {
+            string[] lines = ReadFile("records.txt");
+            if (lines == null) return;
+
+            count = 0;
+            nextId = 1;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (count == Capacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 8) continue;
+                if (!int.TryParse(parts[0], out int id)) continue;
+                if (!int.TryParse(parts[1], out int driver)) continue;
+                if (!DateTime.TryParseExact(parts[2], "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date)) continue;
+                if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double distance)) continue;
+                if (!decimal.TryParse(parts[6], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal rate)) continue;
+                if (!bool.TryParse(parts[7], out bool cash)) continue;
+
+                ids[count] = id;
+                drivers[count] = driver;
+                tripDates[count] = date;
+                pickupAddresses[count] = parts[3];
+                destinations[count] = parts[4];
+                distances[count] = distance;
+                ratesPerKm[count] = rate;
+                isCash[count] = cash;
+                count++;
+
+                if (id >= nextId) nextId = id + 1;
+            }
+            Console.WriteLine($"Завантажено записів: {count}.");
+        }
+
+        static void LoadAll(int[] ids, int[] drivers, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, int[] userIds, string[] userLogins, int[] userHashes, string[] userNames, string[] userRoles, bool[] userActive, ref int userCount, ref int userNextId)
+        {
+            LoadRecords(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, dirCodes, dirCount);
         }
     }
 }
