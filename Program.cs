@@ -199,11 +199,127 @@ namespace Taxi_service
             if (admin) Console.WriteLine("21: додати відстань до списку");
         }
 
+        static void ImportCsv(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string role)
+        {
+            if (!RequireAdmin(role)) return;
+
+            string name = ReadTextOrKeep("Файл [trips.csv]: ", "trips.csv");
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(PathTo(name), Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл: {e.Message}");
+                return;
+            }
+
+            string[] errors = new string[lines.Length];
+            int total = 0;
+            int accepted = 0;
+            int rejected = 0;
+            string[] parts = new string[8];
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                int fieldCount = SplitCsv(lines[i], parts);
+                if (i == 0 && !int.TryParse(parts[0], out _)) continue;
+                if (count >= Capacity) break;
+                total++;
+
+                string error = CheckRow(parts, fieldCount, out int id, out DateTime date, out double distance, out decimal rate);
+                int code = -1;
+                if (error == "")
+                {
+                    code = GetOrAddDriver(dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, Normalize(parts[1]));
+                    if (code == -1) error = "довідник водіїв заповнений";
+                }
+
+                if (error != "")
+                {
+                    errors[rejected] = $"рядок {i + 1}: {error}";
+                    rejected++;
+                    continue;
+                }
+
+                if (IndexOfId(ids, count, id) != -1) id = nextId;
+                ids[count] = id;
+                drivers[count] = code;
+                tripDates[count] = date;
+                pickupAddresses[count] = Normalize(parts[3]);
+                destinations[count] = Normalize(parts[4]);
+                distances[count] = distance;
+                ratesPerKm[count] = rate;
+                isCash[count] = parts[7] == "готівка";
+                count++;
+                accepted++;
+                hasUnsavedChanges = true;
+                if (id >= nextId) nextId = id + 1;
+            }
+
+            Console.WriteLine($"Прочитано рядків: {total}");
+            Console.WriteLine($"Прийнято: {accepted}");
+            Console.WriteLine($"Відкинуто: {rejected}");
+            for (int i = 0; i < rejected; i++) Console.WriteLine($"  {errors[i]}");
+        }
+
+        static string CheckRow(string[] parts, int fieldCount, out int id, out DateTime date, out double distance, out decimal rate)
+        {
+            id = 0;
+            date = default;
+            distance = 0;
+            rate = 0;
+            if (fieldCount == -1) return "не закриті лапки";
+            if (fieldCount != 8) return $"полів {fieldCount} замість 8";
+            if (!int.TryParse(parts[0], out id) || id < 1 || id > MaxId) return $"«{parts[0]}» не є коректним номером";
+            if (!IsValidName(Normalize(parts[1]))) return $"«{parts[1]}» не є іменем водія";
+            if (!DateTime.TryParseExact(parts[2], "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out date)) return $"дата «{parts[2]}» не існує або має неправильний формат";
+            if (Normalize(parts[3]) == "" || Normalize(parts[4]) == "") return "порожня адреса";
+            if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out distance) || !(distance >= 0.1 && distance <= 1000)) return $"відстань «{parts[5]}» неправильна";
+            if (!decimal.TryParse(parts[6], NumberStyles.Float, CultureInfo.InvariantCulture, out rate) || rate < 0.1m || rate > 1000) return $"тариф «{parts[6]}» неправильний";
+            if (parts[7] != "готівка" && parts[7] != "картка") return $"невідома оплата «{parts[7]}»";
+            return "";
+        }
+
+        static int SplitCsv(string line, string[] fields)
+        {
+            int n = 0;
+            string current = "";
+            bool quoted = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char symbol = line[i];
+                if (quoted)
+                {
+                    if (symbol != '"') current += symbol;
+                    else if (i + 1 < line.Length && line[i + 1] == '"')
+                    {
+                        current += '"';
+                        i++;
+                    }
+                    else quoted = false;
+                }
+                else if (symbol == '"' && current.Length == 0) quoted = true;
+                else if (symbol == Separator[0])
+                {
+                    if (n < fields.Length) fields[n] = current;
+                    n++;
+                    current = "";
+                }
+                else current += symbol;
+            }
+            if (n < fields.Length) fields[n] = current;
+            return quoted ? -1 : n + 1;
+        }
+
 
         static void CsvMenu(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string role)
         {
-            int mode = ReadInt("1 — експорт у CSV, 0 — назад: ", 0, 1);
+            int mode = ReadInt("1 — експорт у CSV, 2 — імпорт із CSV, 0 — назад: ", 0, 2);
             if (mode == 1) ExportCsv(ids, drivers, dirCodes, dirNames, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+            if (mode == 2) ImportCsv(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, role);
         }
 
         static string Escape(string value)
