@@ -204,14 +204,30 @@ namespace Taxi_service
             if (!RequireAdmin(role)) return;
 
             string name = ReadTextOrKeep("Файл [trips.csv]: ", "trips.csv");
+            bool replace = ReadInt("1 — додати до наявних записів, 2 — замінити всі: ", 1, 2) == 2;
             string[] lines;
             try
             {
                 lines = File.ReadAllLines(PathTo(name), Encoding.UTF8);
             }
+            catch (FileNotFoundException)
+            {
+                Console.WriteLine("Файл не знайдено.");
+                return;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Такої папки немає. Перевірте шлях.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Немає прав на доступ до файлу.");
+                return;
+            }
             catch (IOException e)
             {
-                Console.WriteLine($"Не вдалося прочитати файл: {e.Message}");
+                Console.WriteLine($"Файл відкритий іншою програмою або недоступний: {e.Message}");
                 return;
             }
 
@@ -219,6 +235,13 @@ namespace Taxi_service
             int total = 0;
             int accepted = 0;
             int rejected = 0;
+            int overflow = 0;
+            if (replace)
+            {
+                count = 0;
+                nextId = 1;
+                hasUnsavedChanges = true;
+            }
             string[] parts = new string[8];
 
             for (int i = 0; i < lines.Length; i++)
@@ -226,8 +249,12 @@ namespace Taxi_service
                 if (lines[i].Trim().Length == 0) continue;
                 int fieldCount = SplitCsv(lines[i], parts);
                 if (i == 0 && !int.TryParse(parts[0], out _)) continue;
-                if (count >= Capacity) break;
                 total++;
+                if (count >= Capacity)
+                {
+                    overflow++;
+                    continue;
+                }
 
                 string error = CheckRow(parts, fieldCount, out int id, out DateTime date, out double distance, out decimal rate);
                 int code = -1;
@@ -263,6 +290,7 @@ namespace Taxi_service
             Console.WriteLine($"Прийнято: {accepted}");
             Console.WriteLine($"Відкинуто: {rejected}");
             for (int i = 0; i < rejected; i++) Console.WriteLine($"  {errors[i]}");
+            if (overflow > 0) Console.WriteLine($"Не вмістилося у сховище рядків: {overflow}");
         }
 
         static string CheckRow(string[] parts, int fieldCount, out int id, out DateTime date, out double distance, out decimal rate)
@@ -1795,7 +1823,6 @@ namespace Taxi_service
                 if (parts.Length != 8) continue;
                 if (!int.TryParse(parts[0], out int id)) continue;
                 if (!int.TryParse(parts[1], out int driver)) continue;
-                if (IndexOfDirCode(dirCodes, dirCount, driver) == -1) continue;
                 if (IndexOfDirCode(dirCodes, dirCount, driver) == -1) continue;
                 if (!DateTime.TryParseExact(parts[2], "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date)) continue;
                 if (!double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double distance)) continue;
