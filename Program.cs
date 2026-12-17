@@ -16,6 +16,7 @@ namespace Taxi_service
         const int UserCapacity = 50;
         const string RoleAdmin = "адміністратор";
         const string RoleUser = "користувач";
+        const string Separator = ";";
         static bool hasUnsavedChanges = false;
 
         static void Main(string[] args)
@@ -69,7 +70,7 @@ namespace Taxi_service
             while (true)
             {
                 ShowMenu(count, role);
-                int choice = ReadInt("Оберіть пункт меню: ", 0, 20);
+                int choice = ReadInt("Оберіть пункт меню: ", 0, 21);
 
                 if (choice == 0)
                 {
@@ -105,8 +106,7 @@ namespace Taxi_service
                         LoadAll(ids, drivers, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, userIds, userLogins, userHashes, userNames, userRoles, userActive, ref userCount, ref userNextId);
                         break;
                     case 9:
-                        newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
-                        AddValue(statDistances, ref statCount, newValue, Capacity, role);
+                        CsvMenu(ids, drivers, dirCodes, dirNames, dirActive, ref dirCount, ref dirNextCode, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, ref count, ref nextId, role);
                         break;
                     case 10:
                         removeNumber = ReadInt("Введіть номер елемента для видалення: ", 1, Capacity);
@@ -141,6 +141,10 @@ namespace Taxi_service
                         break;
                     case 20:
                         ShowAbout();
+                        break;
+                    case 21:
+                        newValue = ReadDouble("Введіть відстань, км: ", 0.1, 1000);
+                        AddValue(statDistances, ref statCount, newValue, Capacity, role);
                         break;
                 }
             }
@@ -180,7 +184,7 @@ namespace Taxi_service
             Console.WriteLine("6: зведена таблиця");
             Console.WriteLine("7: зберегти у файл");
             Console.WriteLine("8: завантажити з файлу");
-            if (admin) Console.WriteLine("9: додати відстань до списку");
+            Console.WriteLine("9: експорт та імпорт CSV");
             if (admin) Console.WriteLine("10: видалити відстань за номером");
             Console.WriteLine("11: показати статистику відстаней");
             Console.WriteLine("12: значимий і посилальний тип");
@@ -192,6 +196,66 @@ namespace Taxi_service
             Console.WriteLine("18: змінити пароль");
             Console.WriteLine("19: таблиця вартості за відстанню");
             Console.WriteLine("20: про програму");
+            if (admin) Console.WriteLine("21: додати відстань до списку");
+        }
+
+
+        static void CsvMenu(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, bool[] dirActive, ref int dirCount, ref int dirNextCode, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, ref int count, ref int nextId, string role)
+        {
+            int mode = ReadInt("1 — експорт у CSV, 0 — назад: ", 0, 1);
+            if (mode == 1) ExportCsv(ids, drivers, dirCodes, dirNames, dirCount, tripDates, pickupAddresses, destinations, distances, ratesPerKm, isCash, count);
+        }
+
+        static string Escape(string value)
+        {
+            if (value == null) return "";
+            bool needQuotes = value.Contains(Separator)
+                || value.Contains("\"")
+                || value.Contains("\n")
+                || value.Contains("\r");
+            if (!needQuotes) return value;
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+
+        static void ExportCsv(int[] ids, int[] drivers, int[] dirCodes, string[] dirNames, int dirCount, DateTime[] tripDates, string[] pickupAddresses, string[] destinations, double[] distances, decimal[] ratesPerKm, bool[] isCash, int count)
+        {
+            string name = ReadTextOrKeep("Файл [trips.csv]: ", "trips.csv");
+            string path = PathTo(name);
+            string[] lines = new string[count + 1];
+            lines[0] = string.Join(Separator, "Номер", "Водій", "Дата й час", "Звідки", "Куди", "Відстань, км", "Тариф", "Оплата");
+
+            for (int i = 0; i < count; i++)
+            {
+                lines[i + 1] = string.Join(Separator,
+                    ids[i].ToString(),
+                    Escape(DriverName(dirCodes, dirNames, dirCount, drivers[i])),
+                    tripDates[i].ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
+                    Escape(pickupAddresses[i]),
+                    Escape(destinations[i]),
+                    distances[i].ToString(CultureInfo.InvariantCulture),
+                    ratesPerKm[i].ToString("F2", CultureInfo.InvariantCulture),
+                    isCash[i] ? "готівка" : "картка");
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Вивантажено записів: {count}");
+                Console.WriteLine($"Файл: {path}");
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Такої папки немає. Перевірте шлях.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Немає прав на запис у цей файл або папку.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося записати: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel.");
+            }
         }
 
         static void Pause()
